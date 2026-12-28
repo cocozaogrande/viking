@@ -37,7 +37,7 @@ msgid "RESUME"
 msgstr "Continuar"
 
 msgid "ENTER"
-msgstr "Enter ou clique   ·   Tab para mudar o idioma   ·   F2 para ajustar os gráficos"
+msgstr "Enter ou clique   ·   Tab idioma   ·   F2 gráficos"
 
 msgid "TAP"
 msgstr "Toque para jogar"

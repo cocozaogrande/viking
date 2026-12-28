@@ -316,7 +316,7 @@ func draw_scene_ui():
 	label(tr("TIP"),640,381,18,"e2dfce",1,660)
 	box(433,411,414,60,gold)
 	label(tr("START" if mode==0 else "AGAIN" if mode==3 else "RESUME"),640,449,22,"19232c")
-	label(tr("TAP" if touch_mode else "ENTER"),640,499,15)
+	label(tr("TAP" if touch_mode else "ENTER"),640,499,15,"fff4da",1,640)
 	if not touch_mode:
 		box(0,640,1280,80,dark)
 		label(tr("KEYS"),640,672,18,"fff4d9",1,1260)

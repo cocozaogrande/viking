@@ -1,6 +1,6 @@
 # Dependency graph
 
-Only the owner can authorize a phase transition. Each row depends on the previous approved gate. Preserve raw logs, captures, hardware, build revision and reproducible commands for each review.
+Per D005, phase transitions no longer need approval. Stop at the first playable preview for review. Preserve raw logs, captures, hardware, build revision and reproducible commands for each review.
 
 | Phase | Work in dependency order | Exit evidence |
 | --- | --- | --- |

@@ -6,3 +6,9 @@ No crash or softlock observed during P0 startup checks. Gameplay remains unteste
 - ENV-02 open. No physical GPU or native Windows host. Xvfb rejected V-Sync on Linux and Wine could not query the SDR white level. Both captures were readable. Retest on Windows hardware before performance acceptance.
 
 Record revision, device, seed, reproduction, expected and observed behavior, severity, fix and regression test for each runtime issue.
+
+## First playable limitations
+
+- PLACEHOLDER meshes, poses, synthesized impacts and finishers. Held weapons can intersect bodies or leave the frame. Distance checks replace blade sweeps temporarily. Camera collision, 8% framing and cinematic checks remain outstanding.
+- Software WebGL was slow during capture. No gameplay FPS claim. Full P1 debug controls, move tuning, assist options, audio and controller mapping remain incomplete.
+- A development crash during extension registration was fixed by supplying the return property hint storage. Startup smoke tests exercise registration.

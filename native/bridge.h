@@ -9,6 +9,9 @@ static void *class_name;
 static double command(int op) {
     if(op==-1){ match=duel::Match{};return 0; }
     if(op>=100){match.step(op-100);return match.signal;}
+    if(op==20||op==21)return match.f[op-20].y;
+    if(op==22||op==23)return match.f[op-22].air;
+    if(op==24||op==25)return match.f[op-24].chain;
     if(op<0||op>=20)return 0;
     auto &p=match.f[op/10];
     double fields[]={p.x,p.z,double(p.hp),p.stamina/60.,double(p.posture),

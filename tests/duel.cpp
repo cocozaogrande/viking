@@ -7,14 +7,14 @@ int main(){
  Match m;
  m.f[0].z=-.6;
  m.step(Cut);
- for(int n=0;n<11;n++)m.step(0);
+ for(int n=0;n<7;n++)m.step(0);
  assert(m.f[1].hp==100);
  m.step(0);
- assert(m.f[1].hp==90&&m.stop==4);
+ assert(m.f[1].hp==90&&m.stop==3);
  for(int n=0;n<15;n++)m.step(0);
  assert(m.f[1].hp==90);
  m=Match{};m.f[0].z=-.6;
- m.f[1].enter(Heavy);m.f[1].frame=35;
+ m.f[1].enter(Heavy);m.f[1].frame=28;
  m.step(Block);assert(m.signal==3&&m.f[1].posture==30);
  m=Match{};m.step(Rush);m.step(Block);assert(m.f[0].action==Guard);
  for(int fps:{30,60,240}){

@@ -33,3 +33,14 @@ Verified official export template archive SHA-256 f298490b8d44d934be425a5a65a51b
 | Instantaneous FPS | 53.31 | 66.55 | 67.82 |
 
 [Wine output](evidence/windows-wine.log.txt) and [reviewed frame](evidence/windows-wine.png). The virtual monitor reported no SDR white level. Title and localized text were legible. Native Windows and target GPU testing remain open.
+
+## Duel preview 2
+
+Godot 4.7.2, 1280×720 under Xvfb, Mesa llvmpipe. Scripted 30 warmup + 180 measured frame_post_draw intervals. The High run used feb50d2 and the Performance run used the new preset before packaging 376ca3b. CPU-only samples include scheduling variance. A Windows validation overlapped the end of the High profiling session. Repeat on an isolated target GPU before drawing hardware conclusions. V-Sync was unavailable. Percentiles for FPS are ranked separately from frame times.
+
+| Mode | ms p50 / p95 / p99 | FPS p50 / p95 / p99 |
+| --- | --- | --- |
+| High | 69.091 / 107.429 / 150.860 | 14.43 / 20.36 / 23.04 |
+| Performance | 35.328 / 48.490 / 61.113 | 28.23 / 35.76 / 37.28 |
+
+See [test results](evidence/duel2/tests.txt), [High](evidence/duel2/high.txt), [Performance](evidence/duel2/performance.txt) and [Windows under Wine](evidence/duel2/wine.png). The recorded movie is fixed-step offline footage. It cannot validate 60 FPS or input latency. The replay covers 30 simulated minutes per schedule, with no 30-minute real-time acceptance claim.

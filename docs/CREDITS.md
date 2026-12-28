@@ -7,3 +7,10 @@ Godot Engine 4.7.2 stable, MIT, https://github.com/godotengine/godot/tree/4.7.2-
 Before import record each item's author, source URL or original working file, license version, commercial rights, modifications and required notices. Obtain permission before using material with unclear terms. Mark temporary content PLACEHOLDER and track its replacement. Keep museum references separate from licensed production assets.
 
 The first duel uses original procedural meshes, poses and synthesized impact sounds created in stage.gd and duel.gd. All are PLACEHOLDER. No third-party game assets added.
+
+## Second playable preview
+
+- game/warrior.gd, stage.gd and shaders are original procedural geometry, rig, materials and scenery. The meshes and poses are PLACEHOLDER pending motion and collision sign-off.
+- game/rivals.png and game/sky.png are original OpenAI ImageGen outputs created for this project. No third-party characters or source images imported.
+- game/sfx contains eight original Sound outputs generated for this project. Each was converted to mono PCM, normalized, trimmed and faded. No third-party recordings or music imported. Generated assets are used under the applicable OpenAI output terms.
+- Cinzel variable font from https://github.com/google/fonts/tree/main/ofl/cinzel, SIL Open Font License 1.1. See notices/Cinzel-OFL.txt. Attribution and license accompany both exports.

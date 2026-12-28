@@ -6,3 +6,8 @@
 - D004. The owner delegated engine selection. Adopt Godot 4.7.2 with the native GDExtension C interface from C++17. Use GDScript for scene wiring and the smoke harness. Start with the Compatibility renderer for software smoke tests. Revisit renderer choice with actual 3D profiling.
 - D005. Owner superseded per-phase approvals with a first-playable preview stop. Keep all evidence requirements. Use a temporary Vercel deployment for this review.
 - D006. Keep combat in C++ compiled for native and web. The preview wires inputs, rendering, provisional camera and audio in GDScript. Migrate runtime systems to C++ as specified. Preview uses simplified gamepad mappings and a 1280×720 logical canvas.
+
+- D007. The owner requested faster play, more human proportions and differentiated SFX after testing the first preview. Adopt an original cel-shaded Viking style. The supplied image guided contrast, posture and intensity only. No franchise art included.
+- D008. Test 5.88 m/s free combat motion, a 19-frame charge, shorter recovery and a 1.296 m directional jump. Move dodge to Q and jump to Space. Keep Q for early heavy feints. Compare feel and latency with the previous version before final tuning.
+- D009. The first asymmetric soak showed a large Torvald advantage. Mirroring the controller produced a result within the 60/40 band. Retain both tests. The asymmetric bot has poorer defense and different choices and does not represent an equal-AI comparison.
+- D010. Performance mode reduces internal 3D resolution to 56% on each axis and disables sun shadows. Retain native canvas text. Keep High as default pending hardware profiling.

@@ -1,11 +1,11 @@
 # Resume here
 
-First playable preview at 423d974. Owner removed phase approvals and requested a stop at the first playable Vercel deployment. Stop here for their playtest. P1 remains open.
+Second playable duel, revision 12f6c30. The owner requested faster movement, jumps, more convincing original fighters and varied audio. No further phase approvals are required. P1 remains open under the evidence gates.
 
-Godot 4.7.2 and the C++17 duel core run in Chromium via WebGL 2 and WebAssembly. The temporary Vercel deployment expires after one hour. All 13 public files matched local bytes. Never commit a deployment claim URL.
+Run instructions in README.md. Tested 376ca3b on Chromium against the public Vercel preview and Windows x86-64 via Wine. After that run, shortened the bilingual pause hint in 12f6c30. Verified both localized panels and reran the test suite. The deployment is temporary and the private claim URL must stay outside the repository. Cloud build tools were staged via /tmp/env and may need reprovisioning.
 
-Run ./web.sh with clang-19, wasm-ld-19, G++, Godot and matching web_dlink_nothreads templates, then copy notices/*.txt into build/web and serve with python3 -m http.server 8080 -d build/web. Temporary Cloud setup used source /tmp/env. Native tests run with g++ tests/duel.cpp -o build/duel && build/duel.
+Implemented the fjord duel, raised decks, directional leaps, air strikes, faster sidesteps, rush, blocks, timed parry, perfect evasion, shield damage, three-hit routes, fury finishers, four rendering presets and diagnostics. See docs/evidence/duel2 for screenshots, tests and frame timings. Earlier P0 and first preview evidence is historical.
 
-Verified first light damage, single hit, parry, charge cancel, and one fixed-input loss at tick 394 (0/60 HP at 30/60/240 render schedules). The native bootstrap and two locale smoke checks passed. Chromium screenshots in evidence show a light hit, pause and resumed axe damage. No physical gamepad or phone test. The Windows P0 ZIP predates gameplay.
+Still needed before claiming P1 are target GPU and Windows profiling, a real-time half-hour playtest, end-to-end input latency and clipping checks, full socket-based collisions, animation QA and refinement of the temporary rig, execution and audio mix. Read BUGS.md. The replay test simulates half an hour in accelerated time. Do not treat that as real-time stability validation.
 
-Next after feedback, address performance, weapon collision, AI, animation, control mapping and camera limits. P1 lacks a 30-minute soak, latency, framing and GPU proof. No P2 work started.
+P2–P6 including complete weapon and roster content, parties, historical battles, world, quests, remaining modes and installer are outstanding. Keep the owner's scope and priorities in DESIGN.md and PLAN.md.

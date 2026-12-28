@@ -13,6 +13,11 @@ func start():
 
 func _physics_process(_delta):
 	if not duel or not duel.is_inside_tree():return false
+	if t==720:
+		t+=1
+		duel.shutdown()
+		return false
+	if t>720:return false
 	t+=1
 	if t<48:return false
 	if t==48:duel.toggle()

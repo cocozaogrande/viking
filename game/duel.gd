@@ -29,6 +29,7 @@ var pad=[JOY_BUTTON_X,JOY_BUTTON_Y,JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_B,JOY_BUT
 var touch_mode=DisplayServer.is_touchscreen_available()
 
 func _ready():
+	get_tree().auto_accept_quit=false
 	TranslationServer.set_locale(language)
 	add_child(stage)
 	stage.build()
@@ -79,6 +80,8 @@ func toggle():
 	hud.queue_redraw()
 
 func _notification(what):
+	if what==NOTIFICATION_WM_CLOSE_REQUEST and is_inside_tree():
+		shutdown()
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and mode==1:
 		mode=2
 		touch.clear()
@@ -308,3 +311,12 @@ func draw_hud():
 		box(0,640,1280,80,dark)
 		label(tr("KEYS"),640,672,18,"fff4d9",1,1260)
 		label(tr("BARS"),640,703,16,gold,1,1260)
+
+func shutdown():
+	set_physics_process(false)
+	set_process_input(false)
+	for channel in sounds.values():
+		channel.stop()
+	# Give the audio server time to retire playback objects before teardown.
+	await get_tree().create_timer(.24,true,false,true).timeout
+	get_tree().quit()

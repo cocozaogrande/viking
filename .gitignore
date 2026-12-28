@@ -1,0 +1,4 @@
+/build/
+/game/.godot/
+/game/bin/
+/game/export_credentials.cfg

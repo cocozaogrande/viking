@@ -1,0 +1,29 @@
+shader_type sky;
+uniform sampler2D fjord : source_color,repeat_enable,filter_linear_mipmap;
+uniform sampler2D field : repeat_enable,filter_linear_mipmap;
+uniform float cloudiness=.18;
+uniform vec3 sunlight=vec3(.55,.34,-.76);
+void sky(){
+ vec3 v=EYEDIR;
+ float y=asin(clamp(v.y,-1.,1.));
+ vec2 uv=vec2(atan(v.x,-v.z)/6.2831853+.5,.685-y*.96);
+ uv.y=clamp(uv.y,.001,.998);
+ vec3 scene=texture(fjord,uv).rgb;
+ float seam=smoothstep(.0,.016,min(uv.x,1.-uv.x));
+ scene=mix(texture(fjord,vec2(.008,uv.y)).rgb,scene,seam);
+ float d=clamp(dot(v,sunlight),0.,1.);
+ vec3 haze=mix(vec3(.55,.59,.65),vec3(.91,.69,.465),pow(d,6.)*(1.-cloudiness));
+ float high=smoothstep(.23,.63,v.y);
+ vec2 coord=v.xz/max(.1,v.y+.38)*.64;
+ vec3 weather=texture(field,coord).rga;
+ float cover=smoothstep(.25,.72,weather.z+.45*cloudiness);
+ vec3 sky_color=mix(vec3(.46,.61,.78),vec3(.82,.79,.74),cover);
+ scene=mix(scene,sky_color,high*.89);
+ scene=mix(scene,vec3(dot(scene,vec3(.28,.57,.15)))*vec3(.81,.94,1.04),cloudiness*.64);
+ scene=mix(scene,haze,(.19+.17*cloudiness)*exp(-2.*abs(v.y-.08)));
+ scene+=vec3(.91,.57,.29)*(pow(d,31.)*.31+pow(d,218.)*.44)*(1.-cloudiness);
+ if(AT_CUBEMAP_PASS){
+  scene=mix(scene,vec3(.28,.232,.198),1.-smoothstep(-.55,-.15,v.y));
+ }
+ COLOR=scene;
+}

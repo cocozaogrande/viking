@@ -9,6 +9,8 @@ var mats={}
 var particles=[]
 var shore
 var sky
+var env=Environment.new()
+var cloudy=false
 var sun=DirectionalLight3D.new()
 func shape(p,pos,r,h,c,top=1.,n=16):
 	var obj=MeshInstance3D.new()
@@ -34,33 +36,28 @@ func shape(p,pos,r,h,c,top=1.,n=16):
 func build():
 	seed(8047)
 	var world=WorldEnvironment.new()
-	var env=Environment.new()
 	env.background_mode=Environment.BG_SKY
 	env.sky=Sky.new()
 	sky=ShaderMaterial.new()
-	sky.shader=Shader.new()
-	sky.shader.code="""
-shader_type sky;
-uniform sampler2D fjord : source_color, repeat_enable, filter_linear_mipmap;
-void sky(){
- vec2 uv=vec2(atan(EYEDIR.x,-EYEDIR.z)/6.2831853+.5, .685-asin(EYEDIR.y)*.96);
- vec3 c=texture(fjord,vec2(uv.x,clamp(uv.y,.001,.998))).rgb;
- COLOR=mix(c,vec3(.047,.11,.143),smoothstep(.91,1.09,uv.y));
-}
-"""
+	env.sky.radiance_size=Sky.RADIANCE_SIZE_128
+	sky.shader=preload("res://fjord.gdshader")
+	sky.set_shader_parameter("field",preload("res://surfaces/noise.png"))
 	sky.set_shader_parameter("fjord",preload("res://sky.png"))
 	env.sky.sky_material=sky
-	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color=Color("a6b5d8")
-	env.ambient_light_energy=.72
+	env.ambient_light_source=Environment.AMBIENT_SOURCE_SKY
+	env.reflected_light_source=Environment.REFLECTION_SOURCE_SKY
 	world.environment=env
 	add_child(world)
-	sun.rotation_degrees=Vector3(-42,-142,0)
-	sun.light_color=Color("ffce95")
-	sun.light_energy=1.27
+	overcast("--overcast" in OS.get_cmdline_user_args())
 	sun.shadow_enabled=true
-	sun.directional_shadow_max_distance=26
-	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance=24
+	sun.shadow_bias=.058
+	sun.shadow_normal_bias=.82
+	sun.shadow_blur=1.6
+	sun.light_angular_distance=.53
+	sun.directional_shadow_split_1=.34
+	sun.directional_shadow_blend_splits=true
+	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	add_child(sun)
 	shore=preload("res://shore.gd").new(self)
 	var ground=shore.ground()
@@ -118,7 +115,7 @@ void sky(){
 		actor.build(i)
 		shore.surfaces.append_array([actor.material,actor.skin_material])
 		actors.append(actor)
-		shadows.append(shape(self,Vector3.ZERO,.467,.003,"110e1d8a",1.,24))
+		shadows.append([penumbra(.51,.73,.69),penumbra(.51,.73,.69),penumbra(1.37,1.37,.28)])
 		var ribbon=MeshInstance3D.new()
 		ribbon.mesh=ImmediateMesh.new()
 		add_child(ribbon)
@@ -137,7 +134,14 @@ void sky(){
 func pose(i,pos,target,state,frame,time,air,chain):
 	var actor=actors[i]
 	actor.animate(pos,target,state,frame,time,air,chain)
-	shadows[i].position=Vector3(pos.x,.012 if air else pos.y+.012,pos.z)
+	var pad=shadows[i]
+	for j in 3:
+		var center=pos if j==2 else actor.boots[j].global_position-actor.global_basis.z*.044
+		var floor_y=deck_height(center)
+		pad[j].rotation.y=actor.rotation.y
+		pad[j].position=Vector3(center.x,floor_y+.006+j*.001,center.z)
+		var gap=maxf(0.,center.y-floor_y-(0. if j==2 else .105))
+		pad[j].material_override.set_shader_parameter("density",(.31 if j==2 else .78)*exp(-gap*(1.45 if j==2 else 6.5)))
 	var history=trails[i]
 	var ribbon=ribbons[i].mesh
 	ribbon.clear_surfaces()
@@ -161,3 +165,31 @@ func pose(i,pos,target,state,frame,time,air,chain):
 		for k in fires.size():
 			fires[k].scale.y=.91+.37*sin(time*.31+k*35)
 			fires[k].rotation.z=.3*cos(time*.14+k)
+
+func overcast(enabled):
+	cloudy=enabled
+	sun.rotation_degrees=Vector3(-36 if enabled else -19,-31,0)
+	sun.light_color=Color("d5e6ff" if enabled else "ffbf80")
+	sun.light_energy=.47 if enabled else 1.29
+	env.ambient_light_sky_contribution=.75
+	env.ambient_light_color=Color("a6bfd9")
+	env.ambient_light_energy=1.57 if enabled else 1.51
+	sky.set_shader_parameter("sunlight",sun.basis.z)
+	sky.set_shader_parameter("cloudiness",.97 if enabled else .13)
+
+func penumbra(w,h,opacity):
+	var node=MeshInstance3D.new()
+	var plane=PlaneMesh.new()
+	plane.size=Vector2(w,h)
+	node.mesh=plane
+	node.material_override=ShaderMaterial.new()
+	node.material_override.shader=preload("res://contact.gdshader")
+	node.material_override.set_shader_parameter("density",opacity)
+	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
+	return node
+
+func deck_height(p):
+	for spot in [Vector3(-4.8,.68,1.3),Vector3(4.8,.68,1.3),Vector3(0,.86,-5.9),Vector3(0,.52,6)]:
+		if Vector2(p.x-spot.x,p.z-spot.z).length_squared()<2.56:return spot.y
+	return 0.

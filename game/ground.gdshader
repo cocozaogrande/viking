@@ -1,24 +1,54 @@
 shader_type spatial;
+#include "res://noise.gdshaderinc"
+#include "res://inspect.gdshaderinc"
+uniform sampler2D drain : filter_linear,repeat_enable;
+uniform sampler2D flow : filter_linear,repeat_enable;
+uniform sampler2D soil : source_color,filter_linear_mipmap,repeat_enable;
+uniform sampler2D soil_nh : filter_linear_mipmap,repeat_enable;
+uniform sampler2D soil_ar : filter_linear_mipmap,repeat_enable;
+uniform sampler2D grit : source_color,filter_linear_mipmap,repeat_enable;
+uniform sampler2D grit_nh : filter_linear_mipmap,repeat_enable;
+uniform sampler2D grit_ar : filter_linear_mipmap,repeat_enable;
+uniform bool relief=true;
 varying vec3 world;
-float hash(vec2 p){
- return fract(sin(dot(p,vec2(47.3,191.7)))*43758.54);
-}
-float noise(vec2 p){
- vec2 i=floor(p),f=fract(p);
- f=f*f*(3.-2.*f);
- return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),f.x),f.y);
-}
 void vertex(){world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
 void fragment(){
  vec2 p=world.xz;
- float grain=.5*noise(p*1.5)+.28*noise(p*5.)+.15*noise(p*24.)+.07*noise(p*120.);
+ vec2 loc=p/24.+.5;
+ vec4 basin=texture(drain,loc);
+ vec3 runoff=texture(flow,loc).rgb;
+ vec4 low=texture(field,loc*2.);
+ vec2 uv=p*.52+.052*(low.xy-.5);
+ vec2 dv=(INV_VIEW_MATRIX*vec4(VIEW,0.)).xz;
+ float near_fade=1.-smoothstep(1.,4.,length(VERTEX));
+ vec2 grad_x=dFdx(uv),grad_y=dFdy(uv);
+ if(relief && near_fade>.01){
+  vec2 ray=.009*near_fade*dv/max(.32,dot(NORMAL,VIEW));
+  float z=1.;
+  for(int i=0;i<7;i++){
+   if(textureGrad(soil_nh,uv,grad_x,grad_y).b>=z){break;}
+   uv-=ray/7.; z-=1./7.;
+  }
+ }
+ vec2 alt=mat2(vec2(.8,.6),vec2(-.6,.8))*uv*1.18;
+ vec3 a=texture(soil_nh,uv).rgb;
+ vec3 b=texture(grit_nh,alt).rgb;
+ float rock=smoothstep(.35,.69,low.a+.28*(b.b-a.b)+.27*basin.g-.17*runoff.r);
+ float h=mix(a.b,b.b,rock);
+ float wet=smoothstep(.48,.8,.55*basin.a+.27*runoff.r+.55*low.r+.21*basin.b-.32*h);
+ vec3 col=mix(texture(soil,uv).rgb,texture(grit,alt).rgb,rock);
+ vec2 ar=mix(texture(soil_ar,uv).rg,texture(grit_ar,alt).rg,rock);
  float r=length(p);
- float water=smoothstep(.52,.72,grain);
- vec3 col=mix(vec3(.115,.119,.145),vec3(.32,.27,.235),grain);
- col=mix(col,vec3(.29,.37,.45),water);
  float line=min(abs(r-8.06),abs(r-7.91));
- float paint=(1.-smoothstep(.021,.039,line))*smoothstep(.26,.48,grain);
- ALBEDO=mix(col,vec3(.97,.71,.41),paint);
- ROUGHNESS=.93-.74*water;
- METALLIC=water*.43;
+ float paint=(1.-smoothstep(.018,.035,line))*smoothstep(.32,.65,h+low.y*.15);
+ vec2 detail=mix(a.rg-.5,mat2(vec2(.8,-.6),vec2(.6,.8))*(b.rg-.5),rock)*1.32;
+ vec3 n=normalize(vec3(detail.x,1.,-detail.y));
+ vec3 mapped=mat3(VIEW_MATRIX)*n;
+ NORMAL=normalize(mix(NORMAL,mapped,.86*(1.-wet*.95)));
+ ALBEDO=mix(col*(.82+.24*low.a)*(1.-.43*wet),vec3(.64,.48,.32),paint*.79);
+ ALBEDO*=mix(vec3(1.),vec3(.63,.82,.52),smoothstep(7.5,9.,r)*basin.b);
+ ROUGHNESS=mix(clamp(ar.y+.06,.56,.98),.105+.12*h,wet);
+ METALLIC=0.;
+ AO=clamp(ar.r+.08,.3,1.);
+ inspect_surface(ALBEDO,EMISSION,NORMAL,ROUGHNESS,AO);
 }

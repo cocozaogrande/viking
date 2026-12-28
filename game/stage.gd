@@ -1,4 +1,5 @@
 extends Node3D
+const Finish=preload("res://finish.gd")
 var actors=[]
 var shadows=[]
 var trails=[[],[]]
@@ -64,10 +65,21 @@ void sky(){
 	shore=preload("res://shore.gd").new(self)
 	var ground=shore.ground()
 	var shader=ShaderMaterial.new()
-	shader.shader=preload("res://ground.gdshader")
+	Finish.apply(shader,preload("res://ground.gdshader"),["soil","soil_ar","soil_nh","grit","grit_ar","grit_nh"])
+	shader.set_shader_parameter("drain",shore.DRAIN)
+	shader.set_shader_parameter("flow",shore.FLOW)
+	shader.set_shader_parameter("field",shore.NOISE)
+	shader.set_shader_parameter("eddies",shore.GUST)
+	shore.surfaces.append(shader)
 	ground.material_override=shader
 	var oak=ShaderMaterial.new()
-	oak.shader=preload("res://wood.gdshader")
+	Finish.wood(oak,0)
+	shore.surfaces.append(oak)
+	for c in ["36343f","483026","896047","372331","1e1b23"]:
+		var mat=ShaderMaterial.new()
+		Finish.wood(mat,2 if c in ["896047","1e1b23"] else 1)
+		mats[c]=mat
+		shore.surfaces.append(mat)
 	for spot in [Vector3(-4.8,.68,1.3),Vector3(4.8,.68,1.3),Vector3(0,.86,-5.9),Vector3(0,.52,6)]:
 		shape(self,Vector3(spot.x,spot.y*.5,spot.z),1.76,spot.y,"36343f",.91,12)
 		for k in 3:
@@ -86,6 +98,10 @@ void sky(){
 			add_child(plank)
 			plank.position=spot+Vector3(j*.2,-.034,0)
 	shore.scatter()
+	var gneiss=ShaderMaterial.new()
+	Finish.apply(gneiss,preload("res://rock.gdshader"),["gneiss","gneiss_nh","gneiss_ar"])
+	shore.stone_node.material_override=gneiss
+	shore.surfaces.append(gneiss)
 	for j in 10:
 		var a=j*TAU/10+randf_range(-.067,.067)
 		var p=Vector3(sin(a),0,cos(a))*8.87
@@ -100,6 +116,7 @@ void sky(){
 		var actor=preload("res://warrior.gd").new()
 		add_child(actor)
 		actor.build(i)
+		shore.surfaces.append_array([actor.material,actor.skin_material])
 		actors.append(actor)
 		shadows.append(shape(self,Vector3.ZERO,.467,.003,"110e1d8a",1.,24))
 		var ribbon=MeshInstance3D.new()

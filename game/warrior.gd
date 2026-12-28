@@ -28,6 +28,7 @@ var buckler
 var tip
 var parts={}
 var material=ShaderMaterial.new()
+var skin_material=ShaderMaterial.new()
 var stride=0.
 var prev=Vector3.ZERO
 var facing=0.
@@ -55,6 +56,12 @@ func sculpt(p,c,rows,segments=12,origin=Vector3.ZERO,rot=Vector3.ZERO):
 			ring.append(origin+basis*(center+Vector3(row[1]*sin(a),0,row[2]*cos(a))))
 		if last:
 			st.set_color(Color(c))
+			var kind=0
+			if c in [GOLD,STEEL,EDGE,"414052","414659","69727b","464559"]:kind=1
+			elif c in [LEATHER,"2d2026","352024","935333","16141a","43272a","9f653b"]:kind=2
+			elif p==head or p==torso and c!=cloth and c!=trim:kind=3
+			if c in ["9d9286","48636a","1d1820"]:kind=4
+			st.set_uv(Vector2(kind,0))
 			for j in segments:
 				var k=(j+1)%segments
 				for point in [last[j],ring[j],ring[k],last[j],ring[k],last[k]]:
@@ -108,59 +115,105 @@ func build(id):
 			var y=-.19-.09*j
 			rod(cloak,GOLD,Vector3(0,y-.138,.123+.022*j),Vector3(s*(.112-j*.018),y,.098+.022*j),.012,.002)
 	rod(cloak,GOLD,Vector3(0,-.117,.091),Vector3(0,-.66,.193),.013,.001)
-	rod(torso,SKIN,Vector3(0,.448,0),Vector3(0,.645,0),.09,.074)
-	for j in 33:
-		var a=TAU*j/33
-		var at=Vector3(sin(a)*.229,.48+.029*cos(a),cos(a)*.147)
-		var end=at+Vector3(sin(a)*(.094+.035*sin(j*41)),.097*cos(j*2.3)-.071,cos(a)*.082)
-		rod(torso,["675048","3a2e32","997664","483639"][j%4] if id else ["9b9a9b","4d5260","7e8088","c5c2ba"][j%4],at,end,.069,.003,7)
+	rod(torso,SKIN,Vector3(0,.448,0),Vector3(0,.591,0),.069,.059)
+	var fuzz=RandomNumberGenerator.new()
+	fuzz.seed=3868
+	for j in 6:
+		var collar=.455+j*.021
+		sculpt(torso,"43302c" if id else "363238",[[collar-.018,.232-.02*j,.159-.01*j],[collar+.014,.245-.02*j,.17-.01*j],[collar+.034,.182-.017*j,.119-.006*j]],27)
+	for j in 510:
+		var a=fuzz.randf()*TAU
+		var r=fuzz.randf()
+		var at=Vector3(sin(a)*(.224-r*.094),.474+r*.107+.018*cos(a),cos(a)*(.164-r*.044))
+		var end=at+Vector3(sin(a)*fuzz.randf_range(.05,.129),fuzz.randf_range(-.129,-.054),cos(a)*fuzz.randf_range(.042,.09))
+		var fur=Color("47332c" if id else "514940").lerp(Color("87674d" if id else "b3a48f"),fuzz.randf())
+		lock(torso,fur.to_html(false),at,(at+end)*.5+Vector3(.013,.046,.0),end,fuzz.randf_range(.005,.014))
 	face()
 	for s in [-1,1]:
 		limbs(s)
 	gear()
-	var shader=Shader.new()
-	shader.code="""
-shader_type spatial;
-render_mode cull_disabled, unshaded;
-varying vec3 tint;
-void vertex(){tint=COLOR.rgb;}
-void fragment(){
- vec3 n=normalize(NORMAL);
- float d=dot(n,normalize(mat3(VIEW_MATRIX)*vec3(-0.7,0.8,0.45)));
- float band=.49+.33*smoothstep(-.21,-.15,d)+.18*smoothstep(.5,.58,d);
- float rim=pow(1.-abs(dot(n,VIEW)),3.);
- vec3 hue=mix(vec3(.72,.82,1.),vec3(1.12,1.02,.93),smoothstep(-.25,.3,d));
- ALBEDO=tint*band*hue+vec3(1.,.72,.42)*rim*max(d,.08)*.92;
-}
-"""
-	material.shader=shader
+	preload("res://finish.gd").apply(material,preload("res://gear.gdshader"),["weave_ar","weave_nh","hide_ar","hide_nh","iron_ar","iron_nh"])
 	for p in parts:
 		var st=parts[p]
 		st.generate_normals()
+		st.index()
 		p.mesh=st.commit()
 		p.material_override=material
 	parts.clear()
 	if id:scale=Vector3(1.17,1.085,1.12)
 
+func add_child_skin(skin):
+	head.add_child(skin)
+	skin_material.shader=preload("res://skin.gdshader")
+	skin_material.set_shader_parameter("pores",preload("res://surfaces/hide_nh.webp"))
+	skin_material.set_shader_parameter("copper",enemy==1)
+	skin.material_override=skin_material
+
+func lock(p,c,a,b,d,w):
+	var st=parts[p]
+	st.set_color(Color(c))
+	st.set_uv(Vector2(3,0))
+	var normal=(d-a).normalized()
+	var side=normal.cross(Vector3.FORWARD)
+	if side.length_squared()<.02:side=normal.cross(Vector3.RIGHT)
+	side=side.normalized()*w
+	var up=normal.cross(side)*.66
+	var steps=5 if p==head and a.y>.14 else 3 if p==torso else 2
+	var left=a-side
+	var right=a+side
+	for i in range(1,steps+1):
+		var t=float(i)/steps
+		var center=a.lerp(b,t).lerp(b.lerp(d,t),t)
+		var width=side*(1.-t*t)
+		var l=center-width
+		var r=center+width
+		for point in [left,l,r,left,r,right]:
+			st.add_vertex(point)
+		left=l
+		right=r
+
 func face():
-	sculpt(head,SKIN,[[.003,.042,.041,0,-.065],[.029,.077,.082,0,-.038],[.091,.104,.109,0,-.012],[.155,.111,.118],[.221,.096,.104],[.249,.034,.055]],18)
+	var skin=MeshInstance3D.new()
+	skin.mesh=preload("res://head.obj")
+	add_child_skin(skin)
+	var fleece=RandomNumberGenerator.new()
+	fleece.seed=2873+enemy
+	# Grow tapered locks from the brow towards the nape.
+	# Sweep many slim staggered strands back from a receding hairline.
+	for j in 176:
+		var a=fleece.randf()*TAU
+		var x=sin(a)
+		var z=cos(a)
+		var base=.147-.052*z-.019*abs(x)+fleece.randf_range(-.011,.011)
+		var extent=1.-.17*maxf(0.,-z)
+		var start=Vector3(.09*x,base,.12*z*extent+.002)
+		var middle=Vector3(.15*x,.282+.025*(-z)+.021*sin(j*.73),z*.16*extent+.002)
+		var end=Vector3(.022*x,.258+fleece.randf_range(-.015,.014),.066+z*.018)
+		var shade=Color(hair).lightened(fleece.randf_range(.002,.107)).to_html(false)
+		lock(head,shade,start,middle,end,.008+fleece.randf()*.006)
+	oval(head,hair,Vector3(0,.197,.022),Vector3(.101,.086,.126))
+	# Stubble follows the actual chin mesh. Sparse strands break the outline.
+	var verts=skin.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for v in verts:
+		if v.y<.002 or v.y>.08+abs(v.x)*.35 or v.z>-.041:continue
+		if abs(v.x)<.033 and v.y>.026 and v.y<.077:continue
+		if v.y>.075 and abs(v.x)<.064:continue
+		for j in 2:
+			var length=fleece.randf_range(.037,.077) if enemy else fleece.randf_range(.012,.029)
+			var root=v+Vector3(fleece.randf_range(-.004,.004),fleece.randf_range(-.005,.004),-.001)
+			var end=root+Vector3(-v.x*.19+fleece.randf_range(-.004,.004),-length,-.005)
+			var color=Color(hair).lightened(fleece.randf_range(.0,.095))
+			lock(head,color.to_html(false),root,root+Vector3(v.x*.071,-length*.4,-.009),end,.0027)
 	for s in [-1,1]:
-		oval(head,SKIN,Vector3(.108*s,.103,0),Vector3(.022,.045,.019))
-		oval(head,"fff4d9",Vector3(s*.044,.117,-.114),Vector3(.027,.009,.008),Vector3(0,-.24*s,.17*s))
-		oval(head,DARK,Vector3(s*.042,.118,-.121),Vector3(.009,.01,.004))
-		rod(head,hair,Vector3(.011*s,.13,-.119),Vector3(.086*s,.149,-.094),.009,.005)
-		rod(head,hair,Vector3(.094*s,.102,-.049),Vector3(.056*s,.018,-.102),.023,.012)
-	rod(head,SKIN,Vector3(0,.139,-.102),Vector3(0,.084,-.143),.009,.016,5)
-	rod(head,"69352a",Vector3(-.029,.052,-.121),Vector3(.029,.052,-.121),.003)
-	oval(head,hair,Vector3(0,.182,.022),Vector3(.123,.114,.132))
-	for j in 28:
-		var a=j*TAU/28.
-		var sx=sin(a)
-		var sz=cos(a)
-		rod(head,hair if j%4 else ("b85a29" if enemy else "503849"),Vector3(.055*sx,.261,.05*sz),Vector3(.141*sx+.038,.124-.113*sz+.016*sin(j*23),.16*sz+.017),.049,.001,6)
-	for j in 12:
-		var x=(j-6)*.014
-		rod(head,hair,Vector3(x,.055,-.121+abs(x)*.39),Vector3(x*.53,(-.1 if enemy else -.021)+abs(x)*.54,-.099),.023,.002)
+		var pos=Vector3(.0363*s,.128,-.0848)
+		oval(head,"9d9286",pos,Vector3(.0175,.017,.0183))
+		oval(head,"48636a",pos+Vector3(0,0,-.0178),Vector3(.0073,.0074,.0016))
+		oval(head,"1d1820",pos+Vector3(0,0,-.0191),Vector3(.0036,.004,.001))
+		oval(head,EDGE,pos+Vector3(.002,.002,-.0202),Vector3.ONE*.00097)
+		lock(head,hair,Vector3(.011*s,.139,-.12),Vector3(.045*s,.155,-.116),Vector3(.068*s,.138,-.089),.004)
+		lock(head,hair,Vector3(.001*s,.073,-.122),Vector3(.022*s,.068,-.128),Vector3(.039*s,.039,-.097),.005)
+		for j in 9:
+			lock(head,hair,Vector3(.094*s,.19,-.054),Vector3(.084*s,.116,-.062+j*.003),Vector3(.072*s,.064,-.033-j*.002),.007)
 	if enemy:
 		oval(head,hair,Vector3(0,.31,.061),Vector3(.062,.072,.067))
 		rod(head,GOLD,Vector3(0,.255,.046),Vector3(0,.283,.054),.047)

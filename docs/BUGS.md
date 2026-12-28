@@ -1,10 +1,8 @@
 # Issues
 
-No playable build has been tested. Runtime defect status is unknown.
+No crash or softlock observed during P0 startup checks. Gameplay remains untested.
 
-| ID | Status | Impact | Resolution evidence needed |
-| --- | --- | --- | --- |
-| ENV-01 | Open | UE5 cannot fit this workspace | Approved alternative or a suitable UE5 host |
-| ENV-02 | Open | Windows launch and GPU performance unverified | Actual target launch, frame capture and hardware profile |
+- ENV-01 resolved by delegated selection of Godot 4.7.2. The first export failed before templates were available. After verifying and extracting the matching official templates, the build succeeded. The initial Wine setup lacked zlib1.dll. Supplying the Debian dependency in the test prefix resolved startup.
+- ENV-02 open. No physical GPU or native Windows host. Xvfb rejected V-Sync on Linux and Wine could not query the SDR white level. Both captures were readable. Retest on Windows hardware before performance acceptance.
 
-For runtime issues record revision, device, seed, reproduction, expected and observed behavior, severity, fix and regression test.
+Record revision, device, seed, reproduction, expected and observed behavior, severity, fix and regression test for each runtime issue.

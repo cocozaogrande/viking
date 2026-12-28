@@ -8,3 +8,84 @@ msgstr "Teste de inicialização"
 
 msgid "EXIT"
 msgstr "Esc  ·  Sair"
+
+msgid "DUEL"
+msgstr "DUELO"
+
+msgid "FJORD"
+msgstr "F I O R D E   D E   H R A F N"
+
+msgid "TIP"
+msgstr "Apare no instante do golpe para quebrar a postura de Torvald."
+
+msgid "PAUSE"
+msgstr "PAUSA"
+
+msgid "WIN"
+msgstr "VITÓRIA"
+
+msgid "LOSS"
+msgstr "DERROTA"
+
+msgid "START"
+msgstr "Iniciar duelo"
+
+msgid "AGAIN"
+msgstr "Lutar novamente"
+
+msgid "RESUME"
+msgstr "Continuar"
+
+msgid "ENTER"
+msgstr "Enter ou clique   ·   Tab para mudar o idioma"
+
+msgid "TAP"
+msgstr "Toque para jogar"
+
+msgid "HIT1"
+msgstr "GOLPE"
+
+msgid "HIT2"
+msgstr "BLOQUEIO"
+
+msgid "HIT3"
+msgstr "APARO"
+
+msgid "HIT4"
+msgstr "GOLPE PESADO"
+
+msgid "HIT5"
+msgstr "POSTURA QUEBRADA"
+
+msgid "HIT6"
+msgstr "EXECUÇÃO"
+
+msgid "FINISH"
+msgstr "Aproxime-se e execute!"
+
+msgid "KEYS"
+msgstr "WASD  Mover      J  Leve      K  Pesado      L  Defender / aparar      Espaço  Esquivar      Shift  Investir      F  Executar      P  Pausar"
+
+msgid "PAD"
+msgstr "LS  Mover    X  Leve    Y  Pesado    LB  Defender / aparar    B  Esquivar    RB  Investir    A  Executar    Start  Pausar"
+
+msgid "BARS"
+msgstr "Barras de vida, vigor, postura e fúria   ·   Execute com fúria cheia e o rival vulnerável."
+
+msgid "BTN0"
+msgstr "Leve"
+
+msgid "BTN1"
+msgstr "Pesado"
+
+msgid "BTN2"
+msgstr "Defesa"
+
+msgid "BTN3"
+msgstr "Esquiva"
+
+msgid "BTN4"
+msgstr "Investida"
+
+msgid "BTN5"
+msgstr "Executar"

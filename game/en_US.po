@@ -8,3 +8,84 @@ msgstr "Startup test"
 
 msgid "EXIT"
 msgstr "Esc  ·  Exit"
+
+msgid "DUEL"
+msgstr "DUEL"
+
+msgid "FJORD"
+msgstr "H R A F N   F J O R D"
+
+msgid "TIP"
+msgstr "Parry just before impact to break Torvald’s stance."
+
+msgid "PAUSE"
+msgstr "PAUSED"
+
+msgid "WIN"
+msgstr "VICTORY"
+
+msgid "LOSS"
+msgstr "DEFEAT"
+
+msgid "START"
+msgstr "Start duel"
+
+msgid "AGAIN"
+msgstr "Fight again"
+
+msgid "RESUME"
+msgstr "Resume"
+
+msgid "ENTER"
+msgstr "Enter or click   ·   Tab to change language"
+
+msgid "TAP"
+msgstr "Tap to play"
+
+msgid "HIT1"
+msgstr "HIT"
+
+msgid "HIT2"
+msgstr "BLOCK"
+
+msgid "HIT3"
+msgstr "PARRY"
+
+msgid "HIT4"
+msgstr "HEAVY HIT"
+
+msgid "HIT5"
+msgstr "GUARD BREAK"
+
+msgid "HIT6"
+msgstr "EXECUTION"
+
+msgid "FINISH"
+msgstr "Move close and finish!"
+
+msgid "KEYS"
+msgstr "WASD  Move      J  Light      K  Heavy      L  Block / parry      Space  Dodge      Shift  Charge      F  Execute      P  Pause"
+
+msgid "PAD"
+msgstr "LS  Move    X  Light    Y  Heavy    LB  Block / parry    B  Dodge    RB  Charge    A  Execute    Start  Pause"
+
+msgid "BARS"
+msgstr "Health, stamina, posture and fury bars   ·   Execute with full fury against a vulnerable rival."
+
+msgid "BTN0"
+msgstr "Light"
+
+msgid "BTN1"
+msgstr "Heavy"
+
+msgid "BTN2"
+msgstr "Guard"
+
+msgid "BTN3"
+msgstr "Dodge"
+
+msgid "BTN4"
+msgstr "Charge"
+
+msgid "BTN5"
+msgstr "Finish"

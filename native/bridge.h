@@ -12,6 +12,10 @@ static double command(int op) {
     if(op==20||op==21)return match.f[op-20].y;
     if(op==22||op==23)return match.f[op-22].air;
     if(op==24||op==25)return match.f[op-24].chain;
+    if(op==26)return match.f[0].instinct;
+    if(op==27)return match.f[0].guard;
+    if(op==28)return match.source;
+    if(op==29)return match.f[0].punish;
     if(op<0||op>=20)return 0;
     auto &p=match.f[op/10];
     double fields[]={p.x,p.z,double(p.hp),p.stamina/60.,double(p.posture),

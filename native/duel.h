@@ -14,7 +14,7 @@ inline double floor_at(double x,double z) {
 }
 struct Fighter {
  double y=0,vy=0,vx=0,vz=0;
- int air=0,chain=0;
+ int air=0,chain=0,instinct=3,recharge=0,punish=0,guard=100;
  bool grounded()const{return !air;}
  void gravity(){
   double floor=floor_at(x,z);
@@ -41,7 +41,7 @@ struct Fighter {
 };
 struct Match {
  Fighter f[2];
- int tick=0,stop=0,signal=0,buffer=0,life=0,plan=0,next=40;
+ int tick=0,stop=0,signal=0,buffer=0,life=0,plan=0,next=40,source=0;
  unsigned seed=7351;
  Match(){f[0].z=2;f[1].z=-2;}
  double distance()const {
@@ -63,22 +63,26 @@ struct Match {
   Fighter &a=f[i],&b=f[1-i];
   ++a.frame;
   a.gravity();
+  if(a.instinct<3&&++a.recharge>=600){++a.instinct;a.recharge=0;}
+  if(a.punish)--a.punish;
+  if(a.action==Step&&a.punish&&(keys&(Cut|Chop)))a.enter(Idle);
   if(a.rest>0)--a.rest;
   else if(a.stamina<6000){a.stamina+=22;if(a.stamina>6000)a.stamina=6000;}
   if(a.posture>0&&a.action!=Broken&&tick%5==0)--a.posture;
   if(a.action==Finish){
-   if(a.frame>=52){b.hp=0;b.enter(Dead);signal=6;stop=10;}
+   if(a.frame>=52){source=i;b.hp=0;b.enter(Dead);signal=6;stop=10;}
    return;
   }
   if(b.action==Finish||a.action==Dead)return;
   if(a.action==Light||a.action==Heavy){
    auto m=moves[i][a.action==Heavy];
    if(!i&&a.spent&&a.frame>=m.start+m.active){
-    if(a.action==Light&&a.chain<3&&(keys&(Cut|Chop))&&a.stamina>=1080){
+    if(a.action==Light&&a.chain<3&&(keys&(Cut|Chop))&&a.stamina>=((keys&Chop)?1080:480)){
      a.enter(keys&Chop?Heavy:Light);a.pay(keys&Chop?18:8);++a.chain;buffer=0;
     }else if(a.frame>=m.start+m.active+m.end*3/5&&(keys&(Jump|Dodge)))a.enter(Idle);
    }
    if(a.frame>=m.start+m.active+m.end)a.enter(Idle);
+   if(!i&&a.action==Heavy&&a.frame<14&&(keys&Dodge)&&a.stamina>=960)a.enter(Idle);
   }
   if((a.action==Step&&a.frame>=18)||(a.action==Charge&&a.frame>=19)||
      (a.action==Hurt&&a.frame>=13)||(a.action==Broken&&a.frame>=90)||
@@ -96,7 +100,7 @@ struct Match {
    Action before=a.action;
    if(a.grounded()&&(keys&Dodge)&&a.stamina>=960&&before!=Charge){
     a.enter(Step);a.pay(16);a.side=side;
-   }else if((keys&Block)&&a.grounded()){
+   }else if((keys&Block)&&a.grounded()&&a.guard>0){
     if(before!=Guard){a.enter(Guard);a.parry=tick-a.lastGuard<30?4:i?8:10;a.lastGuard=tick;}
    }else if(before==Idle){
     if((keys&Execute)&&a.fury>=100&&d<=2.3&&(b.hp<25||b.action==Broken)){
@@ -122,7 +126,7 @@ struct Match {
    strafe=-dz*a.vx+dx*a.vz;
    if(a.air>3){advance+=dir*.02;strafe+=side*.02;}
   }
-  if(advance>d-.9)advance=d-.9;
+  if(advance>d-1.16)advance=d-1.16;
   double px=a.x,pz=a.z;
   a.move(dx*advance-dz*strafe,dz*advance+dx*strafe);
   if(i&&advance>0&&px==a.x&&pz==a.z&&a.grounded()){
@@ -140,13 +144,24 @@ struct Match {
  }
  void hit(int i,bool heavy){
   auto &a=f[i],&b=f[1-i];auto m=moves[i][heavy];
-  if(b.action==Step&&b.frame<12)return;
+  source=i;
+  if(b.action==Step&&b.frame<12){
+   a.spent=false;
+   if(b.frame<=6&&b.instinct){
+    --b.instinct;b.punish=20;b.stamina+=960;if(b.stamina>6000)b.stamina=6000;
+    signal=7;stop=3;a.enter(Hurt);
+   }
+   return;
+  }
   if(b.action==Guard&&b.frame<b.parry){
    a.posture+=30;a.enter(Hurt);b.gain(35);signal=3;stop=10;
   }else if(b.action==Guard&&b.stamina>0){
    b.pay(heavy?18:8);b.posture+=m.pressure;signal=2;stop=4;
+   if(i){b.guard-=heavy?27:9;if(b.guard<=0){b.guard=0;b.posture=100;}}
   }else{
-   b.hp-=m.damage;b.posture+=m.pressure/2;a.gain(heavy?30:20);b.gain(10);
+   int damage=m.damage*(110-10*(a.chain?a.chain:1))/100;
+   if(a.air&&a.vy<0)damage+=4;
+   b.hp-=damage;b.posture+=m.pressure/2;a.gain(heavy?30:20);b.gain(10);
    if(b.hp<=0){b.hp=0;b.enter(Dead);}
    else if(b.action!=Broken&&!(i==0&&!heavy&&b.action==Heavy&&b.frame<29))b.enter(Hurt);
    signal=heavy?4:1;stop=heavy?6:3;
@@ -158,7 +173,7 @@ struct Match {
  void step(int keys){
   signal=0;
   if(!f[0].hp||!f[1].hp)return;
-  if(int press=keys&~79){buffer=press;life=8;}
+  if(int press=keys&~15){if(press!=Block||stop){buffer=press;life=8;}}
   if(stop){--stop;return;}
   ++tick;
   int ai=bot(distance());

@@ -2,6 +2,7 @@ extends Node3D
 
 # P0 scene wiring and opt-in verification only.
 func _ready() -> void:
+	print("DuelCore HP ", DuelCore.io(2))
 	var args := OS.get_cmdline_user_args()
 	var locale := "en_US" if "--en" in args else "pt_BR"
 	TranslationServer.set_locale(locale)

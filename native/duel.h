@@ -1,0 +1,131 @@
+#pragma once
+namespace duel {
+enum Action { Idle, Light, Heavy, Guard, Step, Charge, Hurt, Broken, Finish, Dead };
+enum Input { Forward=1, Back=2, Left=4, Right=8, Cut=16, Chop=32, Block=64, Dodge=128, Rush=256, Execute=512 };
+struct Strike {int start,active,end,damage,pressure; double reach;};
+constexpr Strike moves[2][2]={{{12,4,18,10,12,1.5},{26,5,28,22,28,1.5}},{{22,6,28,20,30,2},{36,6,38,36,55,2}}};
+struct Fighter {
+ double x=0,z=0;
+ int hp=100, stamina=6000, posture=0, fury=0;
+ Action action=Idle;
+ int frame=0,rest=0,side=0,parry=0,lastGuard=-100;
+ bool spent=false;
+ void enter(Action a){ action=a; frame=0; spent=false; }
+ void pay(int n){stamina-=60*n;if(stamina<0)stamina=0;rest=48;}
+ void gain(int n){fury+=n;if(fury>100)fury=100;}
+ void move(double dx,double dz){
+  x+=dx;z+=dz;
+  double r=__builtin_sqrt(x*x+z*z);
+  if(r>8){x*=8/r;z*=8/r;}
+ }
+};
+struct Match {
+ Fighter f[2];
+ int tick=0,stop=0,signal=0,buffer=0,life=0,plan=0,next=40;
+ unsigned seed=7351;
+ Match(){f[0].z=2;f[1].z=-2;}
+ double distance()const {
+  double x=f[0].x-f[1].x,z=f[0].z-f[1].z;
+  return __builtin_sqrt(x*x+z*z);
+ }
+ int bot(double d){
+  if(tick<next)return plan;
+  seed=seed*1664525u+1013904223u;
+  int roll=(seed>>16)%100;
+  next=tick+14+roll%10;
+  if(f[1].fury>=100&&(f[0].hp<25||f[0].action==Broken))return plan=Execute;
+  if(d>1.89)return plan=Forward|(d>4&&roll<40?Rush:0);
+  if(f[1].stamina<960)return plan=Back;
+  return plan=roll<16?Block:roll<26?Right:roll<60?Cut:Chop;
+ }
+ void update(int i,int keys){
+  Fighter &a=f[i],&b=f[1-i];
+  ++a.frame;
+  if(a.rest>0)--a.rest;
+  else if(a.stamina<6000){a.stamina+=22;if(a.stamina>6000)a.stamina=6000;}
+  if(a.posture>0&&a.action!=Broken&&tick%5==0)--a.posture;
+  if(a.action==Finish){
+   if(a.frame>=52){b.hp=0;b.enter(Dead);signal=6;stop=10;}
+   return;
+  }
+  if(b.action==Finish||a.action==Dead)return;
+  if(a.action==Light||a.action==Heavy){
+   auto m=moves[i][a.action==Heavy];
+   if(a.frame>=m.start+m.active+m.end)a.enter(Idle);
+  }
+  if((a.action==Step&&a.frame>=26)||(a.action==Charge&&a.frame>=24)||
+     (a.action==Hurt&&a.frame>=15)||(a.action==Broken&&a.frame>=90)||
+     (a.action==Guard&&!(keys&Block)))a.enter(Idle);
+  double d=distance(),dx=(b.x-a.x)/d,dz=(b.z-a.z)/d;
+  int side=!!(keys&Right)-!!(keys&Left);
+  if(a.action==Idle||a.action==Guard||a.action==Charge){
+   Action before=a.action;
+   if((keys&Dodge)&&a.stamina>=960&&before!=Charge){
+    a.enter(Step);a.pay(16);a.side=side;
+   }else if(keys&Block){
+    if(before!=Guard){a.enter(Guard);a.parry=tick-a.lastGuard<30?4:i?8:10;a.lastGuard=tick;}
+   }else if(before==Idle){
+    if((keys&Execute)&&a.fury>=100&&d<=2.3&&(b.hp<25||b.action==Broken)){
+     a.enter(Finish);a.fury=0;b.enter(Broken);
+    }else if((keys&Rush)&&a.stamina>=1200){a.enter(Charge);a.pay(20);}
+    else if((keys&(Chop|Cut))&&a.stamina>=((keys&Chop)?1080:480)){
+     a.enter(keys&Chop?Heavy:Light);a.pay(keys&Chop?18:8);
+    }
+   }
+   if(!i&&a.action!=before)buffer=0;
+  }
+  double advance=0,strafe=0;
+  if(a.action==Idle||a.action==Guard){
+   double v=a.action==Guard?.018:.04;
+   int dir=!!(keys&Forward)-!!(keys&Back);
+   if(dir&&side)v*=.7071;
+   advance=v*dir;strafe=v*side;
+  }
+  if(a.action==Charge)advance=5./24;
+  if(a.action==Step&&a.frame<15){if(a.side)strafe=.14*a.side;else advance=-.12;}
+  if((a.action==Light||a.action==Heavy)&&a.frame<9)advance=.04;
+  if(advance>d-.93)advance=d-.93;
+  a.move(dx*advance-dz*strafe,dz*advance+dx*strafe);
+ }
+ bool contact(int i){
+  auto &a=f[i];
+  if((a.action!=Light&&a.action!=Heavy)||a.spent)return false;
+  auto m=moves[i][a.action==Heavy];
+  if(a.frame<m.start||a.frame>=m.start+m.active||distance()>m.reach+.18)return false;
+  a.spent=true;
+  return true;
+ }
+ void hit(int i,bool heavy){
+  auto &a=f[i],&b=f[1-i];auto m=moves[i][heavy];
+  if(b.action==Step&&b.frame<12)return;
+  if(b.action==Guard&&b.frame<b.parry){
+   a.posture+=30;a.enter(Hurt);b.gain(35);signal=3;stop=10;
+  }else if(b.action==Guard&&b.stamina>0){
+   b.pay(heavy?18:8);b.posture+=m.pressure;signal=2;stop=4;
+  }else{
+   b.hp-=m.damage;b.posture+=m.pressure/2;a.gain(heavy?30:20);b.gain(10);
+   if(b.hp<=0){b.hp=0;b.enter(Dead);}
+   else if(b.action!=Broken&&!(i==0&&!heavy&&b.action==Heavy&&b.frame<36))b.enter(Hurt);
+   signal=heavy?4:1;stop=heavy?8:4;
+  }
+  for(auto &p:f)if(p.hp&&p.posture>=100){
+   p.enter(Broken);p.posture=0;stop=12;signal=5;
+  }
+ }
+ void step(int keys){
+  signal=0;
+  if(!f[0].hp||!f[1].hp)return;
+  if(int press=keys&~79){buffer=press;life=8;}
+  if(stop){--stop;return;}
+  ++tick;
+  int ai=bot(distance());
+  update(0,keys|buffer);
+  if(!f[0].hp||!f[1].hp)return;
+  update(1,ai);
+  if(life&&!--life)buffer=0;
+  bool first=contact(0),second=contact(1),heavy=f[1].action==Heavy;
+  if(first)hit(0,f[0].action==Heavy);
+  if(second)hit(1,heavy);
+ }
+};
+}

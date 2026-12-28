@@ -6,6 +6,7 @@ var ribbons=[]
 var fires=[]
 var mats={}
 var particles=[]
+var shore
 var sky
 var sun=DirectionalLight3D.new()
 func shape(p,pos,r,h,c,top=1.,n=16):
@@ -60,7 +61,8 @@ void sky(){
 	sun.directional_shadow_max_distance=26
 	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
 	add_child(sun)
-	var ground=shape(self,Vector3(0,-.38,0),9.35,.76,"363340",1.,96)
+	shore=preload("res://shore.gd").new(self)
+	var ground=shore.ground()
 	var shader=ShaderMaterial.new()
 	shader.shader=preload("res://ground.gdshader")
 	ground.material_override=shader
@@ -73,7 +75,7 @@ void sky(){
 			shape(self,spot-Vector3.UP*(.088+k*spot.y*.366),radius,.042,"896047",1.,12)
 		for k in 18:
 			var angle=TAU*k/18.
-			var pillar=shape(self,spot+Vector3(1.58*cos(angle),-spot.y*.53,1.58*sin(angle)),.081,spot.y*.87,"483026",1.02,8)
+			var pillar=shape(self,spot+Vector3(1.638*cos(angle),-spot.y*.535,1.638*sin(angle)),.092,spot.y*.967,"483026",1.02,8)
 			pillar.rotation.y=-angle
 		for j in range(-7,8):
 			var plank=MeshInstance3D.new()
@@ -83,21 +85,17 @@ void sky(){
 			plank.material_override=oak
 			add_child(plank)
 			plank.position=spot+Vector3(j*.2,-.034,0)
-	for j in 100:
-		var a=j*TAU/100
-		var p=Vector3(sin(a),0,cos(a))*9.12
-		var rock=shape(self,p,.42,randf_range(.14,.39),["3b3640","4c4647","544d4d"][j%3],.85,7)
-		rock.rotation.z=randf_range(-.24,.24)
-		if j%10==0:
-			shape(self,p,.079,1.82,"372331")
-			shape(self,p+Vector3.UP*.849,.125,.34,"1e1b23",1.7)
-			for k in 6:
-				var flame=shape(self,p+Vector3(randf_range(-.112,.112),1.18,randf_range(-.099,.099)),.088,.49,"ffab40" if k%2 else "ffe79c",0.,6)
-				fires.append(flame)
-		else:
-			for k in 2:
-				var point=p+Vector3(randf_range(-.55,.55),.147,randf_range(-.49,.49))
-				shape(self,point,.079,.51,"8b643c",.01,4).rotation.z=randf_range(-.58,.58)
+	shore.scatter()
+	for j in 10:
+		var a=j*TAU/10+randf_range(-.067,.067)
+		var p=Vector3(sin(a),0,cos(a))*8.87
+		p.y=shore.height(p)
+		shore.fire_nodes.append(p)
+		shape(self,p,.079,1.82,"372331")
+		shape(self,p+Vector3.UP*.849,.125,.34,"1e1b23",1.7)
+		for k in 6:
+			var flame=shape(self,p+Vector3(randf_range(-.112,.112),1.18,randf_range(-.099,.099)),.088,.49,"ffab40" if k%2 else "ffe79c",0.,6)
+			fires.append(flame)
 	for i in 2:
 		var actor=preload("res://warrior.gd").new()
 		add_child(actor)

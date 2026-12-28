@@ -64,10 +64,10 @@ msgid "FINISH"
 msgstr "Aproxime-se e execute!"
 
 msgid "KEYS"
-msgstr "WASD  Mover      J  Leve      K  Pesado      L  Defender / aparar      Espaço  Esquivar      Shift  Investir      F  Executar      P  Pausar"
+msgstr "WASD  Mover      J  Leve      K  Pesado      L  Defender / aparar      Q  Esquiva    Espaço  Pulo      Shift  Investir      F  Executar      P  Pausar"
 
 msgid "PAD"
-msgstr "LS  Mover    X  Leve    Y  Pesado    LB  Defender / aparar    B  Esquivar    RB  Investir    A  Executar    Start  Pausar"
+msgstr "LS  Mover    X  Leve    Y  Pesado    LB  Defender / aparar    B  Esquivar    RB  Investir    A  Pular    RS  Executar    Start  Pausar"
 
 msgid "BARS"
 msgstr "Barras de vida, vigor, postura e fúria   ·   Execute com fúria cheia e o rival vulnerável."
@@ -89,3 +89,21 @@ msgstr "Investida"
 
 msgid "BTN5"
 msgstr "Executar"
+
+msgid "BTN6"
+msgstr "Pular"
+
+msgid "HIT7"
+msgstr "ESQUIVA PERFEITA"
+
+msgid "STATS"
+msgstr "Quadro %d    ·    %d FPS    ·    Câmera %.0f°"
+
+msgid "AISTATE"
+msgstr "IA %d   ·   Ação no quadro %d   ·   %.2f m"
+
+msgid "DEBUGKEYS"
+msgstr ", Parar   . Passo   F6 Lento   F7 Imortal   F8 Reiniciar"
+
+msgid "DBG"
+msgstr "Parado %d   ·   Imortal %d   ·   Velocidade %.2fx"

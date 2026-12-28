@@ -9,3 +9,4 @@ wasm-ld-19 --shared --experimental-pic --no-entry --export=skjald_init build/cor
 g++ -std=c++17 -shared -fPIC -O2 -Ibuild native/bootstrap.cpp -o game/bin/skjald.so
 godot --headless --path game --import
 godot --headless --path game --export-release Web
+cp notices/*.txt build/web/

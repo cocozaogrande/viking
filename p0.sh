@@ -20,7 +20,7 @@ case ${1:-test} in
     windows)
         godot --headless --path game --export-release Windows
         cp notices/*.txt build/windows/
-        (cd build/windows && zip -q ../Skjaldborg-P0.zip Skjaldborg.exe skjald.dll LICENSE.txt COPYRIGHT.txt)
+        (cd build/windows && zip -q ../Skjaldborg-Duel.zip Skjaldborg.exe skjald.dll LICENSE.txt COPYRIGHT.txt Cinzel-OFL.txt)
         ;;
     run) godot --path game ;;
     capture) godot --path game --audio-driver Dummy -- --smoke --capture ;;

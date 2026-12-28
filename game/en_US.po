@@ -64,10 +64,10 @@ msgid "FINISH"
 msgstr "Move close and finish!"
 
 msgid "KEYS"
-msgstr "WASD  Move      J  Light      K  Heavy      L  Block / parry      Space  Dodge      Shift  Charge      F  Execute      P  Pause"
+msgstr "WASD  Move      J  Light      K  Heavy      L  Block / parry      Q  Dodge    Space  Jump      Shift  Charge      F  Execute      P  Pause"
 
 msgid "PAD"
-msgstr "LS  Move    X  Light    Y  Heavy    LB  Block / parry    B  Dodge    RB  Charge    A  Execute    Start  Pause"
+msgstr "LS  Move    X  Light    Y  Heavy    LB  Block / parry    B  Dodge    RB  Charge    A  Jump    RS  Execute    Start  Pause"
 
 msgid "BARS"
 msgstr "Health, stamina, posture and fury bars   ·   Execute with full fury against a vulnerable rival."
@@ -89,3 +89,21 @@ msgstr "Charge"
 
 msgid "BTN5"
 msgstr "Finish"
+
+msgid "BTN6"
+msgstr "Jump"
+
+msgid "HIT7"
+msgstr "PERFECT DODGE"
+
+msgid "STATS"
+msgstr "Tick %d    ·    %d FPS    ·    Camera %.0f°"
+
+msgid "AISTATE"
+msgstr "AI %d   ·   Action frame %d   ·   %.2f m"
+
+msgid "DEBUGKEYS"
+msgstr ", Hold   . Step   F6 Slow   F7 Immortal   F8 Reset"
+
+msgid "DBG"
+msgstr "Frozen %d   ·   Immortal %d   ·   Speed %.2fx"

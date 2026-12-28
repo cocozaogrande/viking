@@ -18,7 +18,7 @@ static uint64_t digest(const Match &m,uint64_t h){
   add(p.instinct);add(p.recharge);add(p.punish);add(p.rest);add(p.side);
   add(p.spent);add(p.parry);
  }
- add(m.tick);add(m.stop);add(m.signal);add(m.buffer);add(m.life);
+ add(m.invulnerable);add(m.tick);add(m.stop);add(m.signal);add(m.buffer);add(m.life);
  add(m.plan);add(m.next);add(m.source);add(m.seed);
  return h;
 }

@@ -40,6 +40,7 @@ struct Fighter {
  }
 };
 struct Match {
+ bool invulnerable=false;
  Fighter f[2];
  int tick=0,stop=0,signal=0,buffer=0,life=0,plan=0,next=40,source=0;
  unsigned seed=7351;
@@ -70,6 +71,7 @@ struct Match {
   else if(a.stamina<6000){a.stamina+=22;if(a.stamina>6000)a.stamina=6000;}
   if(a.posture>0&&a.action!=Broken&&tick%5==0)--a.posture;
   if(a.action==Finish){
+   if(a.frame>=52&&i&&invulnerable){a.enter(Idle);b.enter(Idle);return;}
    if(a.frame>=52){source=i;b.hp=0;b.enter(Dead);signal=6;stop=10;}
    return;
   }
@@ -161,7 +163,8 @@ struct Match {
   }else{
    int damage=m.damage*(110-10*(a.chain?a.chain:1))/100;
    if(a.air&&a.vy<0)damage+=4;
-   b.hp-=damage;b.posture+=m.pressure/2;a.gain(heavy?30:20);b.gain(10);
+   if(!i||!invulnerable){b.hp-=damage;}
+   b.posture+=m.pressure/2;a.gain(heavy?30:20);b.gain(10);
    if(b.hp<=0){b.hp=0;b.enter(Dead);}
    else if(b.action!=Broken&&!(i==0&&!heavy&&b.action==Heavy&&b.frame<29))b.enter(Hurt);
    signal=heavy?4:1;stop=heavy?6:3;

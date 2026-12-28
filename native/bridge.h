@@ -16,6 +16,7 @@ static double command(int op) {
     if(op==27)return match.f[0].guard;
     if(op==28)return match.source;
     if(op==29)return match.f[0].punish;
+    if(op==30||op==31){match.invulnerable=op==30;return 0;}
     if(op<0||op>=20)return 0;
     auto &p=match.f[op/10];
     double fields[]={p.x,p.z,double(p.hp),p.stamina/60.,double(p.posture),

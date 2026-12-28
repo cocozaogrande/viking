@@ -37,7 +37,7 @@ msgid "RESUME"
 msgstr "Continuar"
 
 msgid "ENTER"
-msgstr "Enter ou clique   ·   Tab para mudar o idioma"
+msgstr "Enter ou clique   ·   Tab para mudar o idioma   ·   F2 para ajustar os gráficos"
 
 msgid "TAP"
 msgstr "Toque para jogar"
@@ -107,3 +107,15 @@ msgstr ", Parar   . Passo   F6 Lento   F7 Imortal   F8 Reiniciar"
 
 msgid "DBG"
 msgstr "Parado %d   ·   Imortal %d   ·   Velocidade %.2fx"
+
+msgid "QUALITY0"
+msgstr "F2   ·   Desempenho"
+
+msgid "QUALITY1"
+msgstr "F2   ·   Médio"
+
+msgid "QUALITY2"
+msgstr "F2   ·   Alto"
+
+msgid "QUALITY3"
+msgstr "F2   ·   Ultra"

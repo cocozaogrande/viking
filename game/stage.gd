@@ -7,6 +7,7 @@ var fires=[]
 var mats={}
 var particles=[]
 var sky
+var sun=DirectionalLight3D.new()
 func shape(p,pos,r,h,c,top=1.,n=16):
 	var obj=MeshInstance3D.new()
 	var mesh=CylinderMesh.new()
@@ -52,7 +53,6 @@ void sky(){
 	env.ambient_light_energy=.72
 	world.environment=env
 	add_child(world)
-	var sun=DirectionalLight3D.new()
 	sun.rotation_degrees=Vector3(-42,-142,0)
 	sun.light_color=Color("ffce95")
 	sun.light_energy=1.27

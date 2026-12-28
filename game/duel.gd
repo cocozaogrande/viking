@@ -17,6 +17,8 @@ var last_tick=-1
 var last_step=0
 var cue=Vector3.ZERO
 var position_cache=[Vector3.ZERO,Vector3.ZERO]
+var quality=2
+var quality_label=0
 var debug_view=false
 var frozen=false
 var single_step=false
@@ -38,6 +40,7 @@ func _ready():
 	add_child(layer)
 	layer.add_child(hud)
 	hud.draw.connect(draw_hud)
+	if "--low" in OS.get_cmdline_user_args():set_quality(0)
 	for clip in ["cut","wood","steel","axe","break","dash","swipe","stride"]:
 		var player=AudioStreamPlayer.new()
 		player.stream=load("res://sfx/"+clip+".wav")
@@ -117,6 +120,7 @@ func _input(e):
 		elif e.button_index==2: queued|=32
 	if e is InputEventKey and e.pressed and not e.echo:
 		gamepad=false
+		if e.keycode==KEY_F2:set_quality((quality+3)%4)
 		if e.keycode==KEY_F3:
 			debug_view=not debug_view
 			if not debug_view:
@@ -228,6 +232,12 @@ func heading(s,x,y,size,col,width):
 	hud.draw_string(TITLE,origin,s,1,width,size,Color(col))
 
 func draw_hud():
+	draw_scene_ui()
+	if quality_label>0:
+		box(470,608,340,41,"131a23eb")
+		label(tr("QUALITY"+str(quality)),640,636,18)
+
+func draw_scene_ui():
 	var gold="efbd72"
 	var dark="101820df"
 	if mode==0:
@@ -240,7 +250,7 @@ func draw_hud():
 		box(503,492,274,59,gold)
 		box(506,495,268,53,"17141a")
 		label(tr("START"),640,529,22,"ffdda3")
-		label(tr("TAP" if touch_mode else "ENTER"),640,583,16)
+		label(tr("TAP" if touch_mode else "ENTER"),640,583,16,"fff4da",1,820)
 		if not touch_mode:label(tr("PAD" if gamepad else "KEYS"),640,680,18,"fff4d9",1,1260)
 		return
 	for i in 2:
@@ -320,3 +330,16 @@ func shutdown():
 	# Give the audio server time to retire playback objects before teardown.
 	await get_tree().create_timer(.24,true,false,true).timeout
 	get_tree().quit()
+
+func set_quality(level):
+	quality=level
+	get_viewport().scaling_3d_scale=[.56,.75,1.,1.][level]
+	stage.sun.shadow_enabled=level>0
+	get_viewport().msaa_3d=Viewport.MSAA_2X if level==3 else Viewport.MSAA_DISABLED
+	quality_label=110
+	hud.queue_redraw()
+
+func _process(_delta):
+	if quality_label>0:
+		quality_label-=1
+		hud.queue_redraw()

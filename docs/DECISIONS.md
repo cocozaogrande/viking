@@ -11,3 +11,7 @@
 - D008. Test 5.88 m/s free combat motion, a 19-frame charge, shorter recovery and a 1.296 m directional jump. Move dodge to Q and jump to Space. Keep Q for early heavy feints. Compare feel and latency with the previous version before final tuning.
 - D009. The first asymmetric soak showed a large Torvald advantage. Mirroring the controller produced a result within the 60/40 band. Retain both tests. The asymmetric bot has poorer defense and different choices and does not represent an equal-AI comparison.
 - D010. Performance mode reduces internal 3D resolution to 56% on each axis and disables sun shadows. Retain native canvas text. Keep High as default pending hardware profiling.
+
+## Rendering study
+
+Keep the Compatibility renderer to ship the same scene on WebGL 2 and Windows. Retain MSAA only on Ultra after the default trial more than doubled software-rendered median frame time. Preserve every C++ combat rule. Restrict displaced terrain to the shore outside playable positions. Use the existing painted panorama for the horizon and add an overcast command line variation for lighting review. Use an adapted CC0 face and licensed material measurements. Keep the procedural rig marked PLACEHOLDER until an animation and anatomy pass. See RENDERING.md for trials and limits.

@@ -1,5 +1,11 @@
 # Resume here
 
+Rendering study e6cba2f on main. Read RENDERING.md for the pipeline, image review, known gaps and measurements. Seven before and after shots, diagnostic sheets, software browser run, Wine screenshot and test output in docs/evidence/film. Full comparison clips and per-layer captures are in the Cloud workspace. Use ./web.sh and ./p0.sh windows with the matching Godot templates, then ./verify.sh. The public preview is temporary. Never commit its private claim URL.
+
+This pass changed the appearance of the existing duel. It did not complete P1. Test 1080p on a real Windows GPU next, profile the material and shadow cost, improve face, hair and cloth motion, and review camera and input latency before the remaining gates.
+
+## Earlier playable build
+
 Second playable duel, revision 12f6c30. The owner requested faster movement, jumps, more convincing original fighters and varied audio. No further phase approvals are required. P1 remains open under the evidence gates.
 
 Run instructions in README.md. Tested 376ca3b on Chromium against the public Vercel preview and Windows x86-64 via Wine. After that run, shortened the bilingual pause hint in 12f6c30. Verified both localized panels and reran the test suite. The deployment is temporary and the private claim URL must stay outside the repository. Cloud build tools were staged via /tmp/env and may need reprovisioning.

@@ -17,6 +17,14 @@ static double command(int op) {
     if(op==28)return match.source;
     if(op==29)return match.f[0].punish;
     if(op==30||op==31){match.invulnerable=op==30;return 0;}
+    if(op==32)return match.f[0].ammo;
+    if(op==33)return match.spear.active;
+    if(op>=34&&op<=39){
+        auto &p=match.spear;
+        double data[]={p.x,p.y,p.z,p.vx,p.vy,p.vz};
+        return data[op-34];
+    }
+    if(op==40)return match.f[0].jumps;
     if(op<0||op>=20)return 0;
     auto &p=match.f[op/10];
     double fields[]={p.x,p.z,double(p.hp),p.stamina/60.,double(p.posture),

@@ -5,13 +5,13 @@ using namespace duel;
 int main(){
  Match m;
  m.next=1000;
- m.step(Jump|Right);
+ m.step(Jump|Right|Hold);
  double peak=0;
  for(int i=0;i<38;++i){
-  m.step(i==10?Jump:0);
+  m.step(Hold);
   if(m.f[0].y>peak)peak=m.f[0].y;
  }
- assert(peak>1.2&&peak<1.4);
+ assert(peak>2.4&&peak<2.6);
  assert(m.f[0].grounded()&&m.f[0].y==.68);
  printf("Apex %.3f m, landed on ledge at %.2f m\n",peak,m.f[0].y);
  m=Match{};m.next=1000;

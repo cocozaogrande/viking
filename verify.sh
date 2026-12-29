@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p build
-for suite in duel mobility terrain defense replay equal soak; do
+for suite in duel mobility arsenal terrain defense replay equal soak; do
     g++ -std=c++17 -O2 -Wall -Wextra -Werror tests/"$suite".cpp -o build/"$suite"
     build/"$suite"
 done

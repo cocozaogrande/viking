@@ -8,11 +8,11 @@ int main(){
  m.f[0].z=-.6;
  m.step(Cut);
  for(int n=0;n<7;n++)m.step(0);
- assert(m.f[1].hp==100);
+ assert(m.f[1].hp==180);
  m.step(0);
- assert(m.f[1].hp==90&&m.stop==3);
+ assert(m.f[1].hp==167&&m.stop==4);
  for(int n=0;n<15;n++)m.step(0);
- assert(m.f[1].hp==90);
+ assert(m.f[1].hp==167);
  m=Match{};m.f[0].z=-.6;
  m.f[1].enter(Heavy);m.f[1].frame=28;
  m.step(Block);assert(m.signal==3&&m.f[1].posture==30);

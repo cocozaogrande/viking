@@ -1,5 +1,11 @@
 # Resume here
 
+Current source 8c91a51. Public site https://cocozaogrande.github.io/viking/ uses the gh-pages branch, deployment 220205a. Public hosting has no scheduled expiration. Publish future web exports there. The Vercel CLI had no signed-in session.
+
+The gallery, loading, touch editor, HUD, pause and result screens share the new palette and crest. The existing fjord and three additional arenas share 8 m combat bounds with distinct 2 to 4 platform configurations read from native/duel.h. Velas Negras uses a wet deck and rain, Bosque do Sol has tree trunks, leaf litter and falling leaves, and Passo de Gelo has snow cover, basalt and snowfall. The horizon including the distant vessel is painted, not physical. Props beyond the playable boundary have no collision. Existing wind and water audio remains shared. tests/screens.gd requires a real render target and a writable absolute output directory after --. It switches all four arenas, checks spear damage, and captures the gallery, overlays and a loss. See docs/evidence/arenas. No hardware FPS claim.
+
+## Earlier Nordic duel
+
 Current playable duel d4798cb. See NORSE.md, PERF.md and evidence/norse. Use the revised README controls. Changes include new clothes and hair, air control, a second leap, five-hit routes, kicks, paired throws, spears, higher HP and removal of executions. WebGL 2 ran on a temporary Vercel deployment using Chromium touch emulation. Windows ran via Wine. The claim URL must remain private and outside Git. A Godot headless touch regression is included in verify.sh. A new session may need to reprovision Godot templates, compilers and virtual display.
 
 P1 is open. Next priorities are a real phone and Windows GPU run, visual and collision review of the paired animations, motion capture acquisition with recorded licensing, matching UI art, better face and hair geometry, and combat balance against a novice. Further gaps are in NORSE.md. The owner wants a fresh Vercel preview at the end of each request and shorter iteration cycles.

@@ -1,0 +1,22 @@
+30 fps: 406 0 102
+60 fps: 406 0 102
+240 fps: 406 0 102
+Apex 2.500 m, landed on ledge at 0.68 m
+PASS drive, charge to strike, chained light
+PASS held, toss, spear hit and miss, kick, redirected jump and five-hit route
+PASS 321296 floor steps including 971 raised edge jumps
+PASS perfect dodge, shield break, no execution and heavy feint
+30 fps, 108000 simulation frames, 119 rounds, 30bad2caa57f9688
+60 fps, 108000 simulation frames, 119 rounds, 30bad2caa57f9688
+240 fps, 108000 simulation frames, 119 rounds, 30bad2caa57f9688
+Mirrored controller Eirik 4715 Torvald 5285
+Eirik wins 1096 Torvald wins 8904 timeouts 0 invariant errors 0 longest string 5
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Camera static envelope checks: 500/500
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS exit during active audio
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS simultaneous movement and jump, release, focus loss, checkpoint replay and button swap

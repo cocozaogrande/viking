@@ -4,6 +4,10 @@ Playable 3D duel preview, Eirik vs Torvald. Read [session state](docs/STATE.md) 
 
 ## Play
 
+[Play in a WebGL 2 browser](https://cocozaogrande.github.io/viking/). The site is published from the root of gh-pages. Build with web.sh and Python 3 before updating this branch. Keep the .nojekyll marker with the static export.
+
+Select an arena by clicking or tapping its card, using arrows or A/D, or pressing the gamepad D-pad. Click Start, press Enter or use the gamepad A button. Pause and select Change arena, press M from pause or results, or use B from these screens to return to the gallery. Switching arenas starts a new duel. Touch checkpoints retain the arena ID.
+
 Extract the Windows ZIP with the DLL and notices together. In PowerShell run `.\Skjaldborg.exe`. Use Enter to start or rematch. Tab changes between Brazilian Portuguese and US English. P pauses. F2 cycles High → Medium → Performance → Ultra → High.
 
 Use WASD relative to the rival. Space jumps in the chosen direction, Q evades, Shift rushes, J cuts, K strikes heavily and L guards or parries. F kicks, G grabs and throws at close range, and R throws one of three spears. Hold Space for height and press it again for a second directional jump. Q redirects once in the air. Chain up to five strikes by buffering light attacks on contact. K can end the string. Both fighters start at 180 HP. Executions were removed. A descending strike gets bonus damage. Feint with Q during the first 14 heavy frames.

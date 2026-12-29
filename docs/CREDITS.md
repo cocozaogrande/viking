@@ -21,3 +21,7 @@ The first duel uses original procedural meshes, poses and synthesized impact sou
 - [Poly Haven CC0](https://polyhaven.com/license) scans, packed for runtime with tools/pack.py. Rob Tuytel created [Brown Mud Rocks 01](https://polyhaven.com/a/brown_mud_rocks_01), [Brown Mud 02](https://polyhaven.com/a/brown_mud_02), [Medieval Wood](https://polyhaven.com/a/medieval_wood), [Denim Fabric](https://polyhaven.com/a/denim_fabric), [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02) and [Brown Leather](https://polyhaven.com/a/brown_leather). Rico Cilliers created [Lichen Rock](https://polyhaven.com/a/lichen_rock). The weave scan provides small-scale cloth detail only.
 - Wind and distant water loop in game/sfx/fjord.ogg generated for this project with Sound. The crossfade joins the end and beginning of the original recording.
 - Terrain masks, noise tiles, shore mesh, hair cards, grass, fire and water authored here. Photographs cited in RENDERING.md were inspected as references only and are not shipped.
+
+## Four arenas
+
+game/coasts.png is an original three-strip panorama atlas generated with OpenAI ImageGen for this game. The reference images supplied by the owner guided the moods. The forest trunks, leaves, deck, rail, shields, basalt outcrops, precipitation, GUI crest and menu compositions were created in the project. Original ground, wood and rock surface licenses are listed above.

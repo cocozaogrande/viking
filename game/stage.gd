@@ -163,6 +163,14 @@ func pose(i,pos,target,state,frame,time,air,chain):
 
 func overcast(enabled):
 	cloudy=enabled
+	env.fog_enabled=true
+	env.fog_light_color=Color("a5b9d1" if enabled else "a0adbb")
+	env.fog_light_energy=.79
+	env.fog_density=.017 if enabled else .006
+	env.fog_height=.26
+	env.fog_height_density=.075
+	env.fog_sun_scatter=.24
+	env.fog_sky_affect=.13 if enabled else .076
 	sun.rotation_degrees=Vector3(-36 if enabled else -19,-31,0)
 	sun.light_color=Color("d5e6ff" if enabled else "ffbf80")
 	sun.light_energy=.47 if enabled else 1.29

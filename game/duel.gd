@@ -337,6 +337,7 @@ func set_quality(level):
 	quality=level
 	get_viewport().scaling_3d_scale=[.56,.75,1.,1.][level]
 	stage.sun.shadow_enabled=level>0
+	stage.shore.surfaces[0].set_shader_parameter("relief",level>=2)
 	get_viewport().msaa_3d=Viewport.MSAA_2X if level==3 else Viewport.MSAA_DISABLED
 	quality_label=110
 	hud.queue_redraw()

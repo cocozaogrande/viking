@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded,cull_disabled,depth_draw_never,blend_add;
+render_mode fog_disabled,unshaded,cull_disabled,depth_draw_never,blend_add;
 #include "res://noise.gdshaderinc"
 #include "res://wind.gdshaderinc"
 uniform float phase=0.;

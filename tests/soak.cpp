@@ -20,7 +20,7 @@ int main(){
    }
    m.step(keys|move);
    for(auto &p:m.f){
-    if(!(p.x*p.x+p.z*p.z<=64.00001&&p.y>=0&&p.y<4.65&&p.hp>=0&&p.stamina>=0&&p.stamina<=6000))++errors;
+    if(!(p.x*p.x+p.z*p.z<=144.00001&&p.y>=0&&p.y<4.65&&p.hp>=0&&p.stamina>=0&&p.stamina<=6000))++errors;
     if(unsigned(p.chain)>maxchain)maxchain=p.chain;
    }
   }

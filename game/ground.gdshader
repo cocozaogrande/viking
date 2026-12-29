@@ -15,7 +15,7 @@ varying vec3 world;
 void vertex(){world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
 void fragment(){
  vec2 p=world.xz;
- vec2 loc=p/24.+.5;
+ vec2 loc=p/36.+.5;
  vec4 basin=texture(drain,loc);
  vec3 runoff=texture(flow,loc).rgb;
  vec4 low=texture(field,loc*2.);
@@ -39,15 +39,15 @@ void fragment(){
  float wet=smoothstep(.48,.8,.55*basin.a+.27*runoff.r+.55*low.r+.21*basin.b-.32*h);
  vec3 col=mix(texture(soil,uv).rgb,texture(grit,alt).rgb,rock);
  vec2 ar=mix(texture(soil_ar,uv).rg,texture(grit_ar,alt).rg,rock);
- float r=length(p);
- float line=min(abs(r-8.06),abs(r-7.91));
+ float r=length(p)+(region==4?4.5:0.);
+ float line=min(abs(r-12.06),abs(r-11.91));
  float paint=(1.-smoothstep(.018,.035,line))*smoothstep(.32,.65,h+low.y*.15);
  vec2 detail=mix(a.rg-.5,mat2(vec2(.8,-.6),vec2(.6,.8))*(b.rg-.5),rock)*1.32;
  vec3 n=normalize(vec3(detail.x,1.,-detail.y));
  vec3 mapped=mat3(VIEW_MATRIX)*n;
  NORMAL=normalize(mix(NORMAL,mapped,.86*(1.-wet*.95)));
  ALBEDO=mix(col*(.82+.24*low.a)*(1.-.43*wet),vec3(.64,.48,.32),paint*.79);
- ALBEDO*=mix(vec3(1.),vec3(.63,.82,.52),smoothstep(7.5,9.,r)*basin.b);
+ ALBEDO*=mix(vec3(1.),vec3(.63,.82,.52),smoothstep(11.5,13.,r)*basin.b);
  ROUGHNESS=mix(clamp(ar.y+.06,.56,.98),.105+.12*h,wet);
  METALLIC=0.;
  AO=clamp(ar.r+.08,.3,1.);
@@ -64,6 +64,11 @@ void fragment(){
   ALBEDO=mix(col*.61,vec3(.56,.633,.723)*(.82+.24*h),drift);
   ROUGHNESS=mix(.31,.88,drift);
   NORMAL=normalize(mix(NORMAL,mat3(VIEW_MATRIX)*vec3(0.,1.,0.),drift*.73));
+ }
+ if(region==4){
+  float path=min(abs(p.x),abs(p.y));
+  float turf=smoothstep(2.,4.,path+low.g+h)*smoothstep(12.,16.,r);
+  ALBEDO=mix(ALBEDO,vec3(.22,.245,.064)*(.41+low.r*.56+h*.64),turf*.76);
  }
  inspect_surface(ALBEDO,EMISSION,NORMAL,ROUGHNESS,AO);
 }

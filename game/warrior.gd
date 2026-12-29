@@ -9,6 +9,7 @@ const SKIN="e1a078"
 var hair
 var cloth
 var trim
+var rival=0
 var enemy
 var torso
 var head
@@ -90,11 +91,16 @@ func oval(p,c,center,scale3,rot=Vector3.ZERO):
 		rows.append([scale3.y*sin(a),scale3.x*cos(a),scale3.z*cos(a)])
 	sculpt(p,c,rows,12,center,rot)
 
-func build(id):
+func build(id,style=0):
+	rival=style if id else 0
 	enemy=id
 	cloth="783a29" if id else "34534e"
 	trim="b07746" if id else "9e895a"
 	hair="863e24" if id else "ad793e"
+	if id:
+		cloth=["783a29","285572","4c334e","826228"][style]
+		hair=["863e24","563a28","a59c88","291f21"][style]
+		trim=["b07746","c7b689","dfbd7f","8b3622"][style]
 	torso=bone(self,Vector3(0,.96,0))
 	head=bone(torso,Vector3(0,.568,0))
 	cloak=bone(torso,Vector3(0,.464,.118))
@@ -147,13 +153,13 @@ func build(id):
 		p.mesh=st.commit()
 		p.material_override=material
 	parts.clear()
-	if id:scale=Vector3(1.17,1.085,1.12)
+	if id:scale=[Vector3(1.17,1.085,1.12),Vector3(.91,1.,.93),Vector3(1.06,1.03,1.04),Vector3(.99,.97,1.)][rival]
 
 func add_child_skin(skin):
 	head.add_child(skin)
 	skin_material.shader=preload("res://skin.gdshader")
 	skin_material.set_shader_parameter("pores",preload("res://surfaces/hide_nh.webp"))
-	skin_material.set_shader_parameter("copper",enemy==1)
+	skin_material.set_shader_parameter("copper",enemy==1 and rival!=1)
 	skin.material_override=skin_material
 
 func lock(p,c,a,b,d,w):
@@ -212,7 +218,7 @@ func face():
 			var tint=Color(hair).lerp(Color("f2c47c"),fleece.randf())
 			lock(head,tint.to_html(false),a,b,end,.002+fleece.randf()*.004)
 	for v in verts:
-		if not enemy:break
+		if not enemy or rival==1:break
 		if v.y<.002 or v.y>.08+abs(v.x)*.35 or v.z>-.041:continue
 		if abs(v.x)<.033 and v.y>.026 and v.y<.077:continue
 		if v.y>.075 and abs(v.x)<.064:continue
@@ -229,10 +235,10 @@ func face():
 		oval(head,"1d1820",pos+Vector3(0,0,-.0191),Vector3(.0036,.004,.001))
 		oval(head,EDGE,pos+Vector3(.002,.002,-.0202),Vector3.ONE*.00097)
 		lock(head,"563621",Vector3(.011*s,.136,-.12),Vector3(.045*s,.151,-.116),Vector3(.068*s,.138,-.089),.0035)
-		if enemy:lock(head,hair,Vector3(.001*s,.073,-.122),Vector3(.022*s,.068,-.128),Vector3(.039*s,.039,-.097),.005)
+		if enemy and rival!=1:lock(head,hair,Vector3(.001*s,.073,-.122),Vector3(.022*s,.068,-.128),Vector3(.039*s,.039,-.097),.005)
 		for j in 9:
 			lock(head,hair,Vector3(.094*s,.19,-.054),Vector3(.084*s,.116,-.062+j*.003),Vector3(.072*s,.064,-.033-j*.002),.007)
-	if enemy:
+	if enemy and rival!=1:
 		oval(head,hair,Vector3(0,.31,.061),Vector3(.062,.072,.067))
 		rod(head,GOLD,Vector3(0,.255,.046),Vector3(0,.283,.054),.047)
 	else:
@@ -278,7 +284,17 @@ func gear():
 	weapon.add_child(tip)
 	tip.position=Vector3(0,0,-1.14)
 	var z=Vector3.FORWARD
-	if not enemy:
+	if rival==1:
+		rod(weapon,LEATHER,-z*.64,z*1.71,.028,.021)
+		rod(weapon,GOLD,z*1.61,z*1.74,.036)
+		rod(weapon,EDGE,z*1.72,z*2.12,.064,.001,5)
+		tip.position=z*2.12
+	elif rival==3:
+		rod(weapon,LEATHER,-z*.18,z*.855,.026,.021)
+		sculpt(weapon,STEEL,[[0,.078,.064],[.165,.12,.045],[.252,.207,.014]],9,z*.76)
+		rod(weapon,EDGE,Vector3(0,.256,-.96),Vector3(0,.256,-.56),.019)
+		tip.position=z*.97
+	elif not enemy or rival==2:
 		rod(weapon,LEATHER,-z*.157,z*.147,.023)
 		rod(weapon,GOLD,-z*.17,-z*.132,.046)
 		rod(weapon,GOLD,Vector3(-.159,0,-.119),Vector3(.159,0,-.119),.023)
@@ -336,6 +352,15 @@ func animate(pos,target,state,f,time,air,chain):
 	var blade=.17 if enemy else .42
 	var shield=.56
 	var elbow=1.03
+	if enemy and rival==1:
+		blade=-1.22
+		spread=.08
+		raise_arm=.43
+	elif enemy and rival==2:shield=.84
+	elif enemy and rival==3:
+		pitch-=.16
+		raise_arm=.62
+		crouch+=.063
 	var kick=0.
 	var snap=0.
 	weapon.visible=state not in [10,13]
@@ -345,7 +370,7 @@ func animate(pos,target,state,f,time,air,chain):
 		twist+=.26*gait
 		elbow-=.27*stride_weight
 	if state in [1,2]:
-		var delay=[[8.,18.],[17.,29.]][enemy][state-1]
+		var delay=start_frame(state)
 		var wind=smoothstep(0.,delay*.7,f)
 		var cut=smoothstep(delay-3.5,delay+2.,f)
 		var weight=1.-smoothstep(delay+3.,delay+(12 if state==1 else 20),f)
@@ -360,6 +385,13 @@ func animate(pos,target,state,f,time,air,chain):
 		crouch+=.119*weight*cut
 		roll+=flip*.29*weight*sin(cut*PI)
 		if chain>=4:blade+=.67*weight*flip
+		if enemy and rival==1:
+			twist=weight*(-.38*wind+.64*cut)
+			spread=.08
+			raise_arm=.46+weight*(1.08*cut-.39*wind)
+			elbow=1.-.91*cut*weight
+			blade=-raise_arm-elbow+.08
+			pitch=-.12-.27*cut*weight
 	elif state==8:
 		kick=smoothstep(0.,5.,f)*(1.-smoothstep(13.,22.,f))
 		snap=smoothstep(5.,9.,f)*(1.-smoothstep(10.,15.,f))
@@ -479,7 +511,7 @@ func animate(pos,target,state,f,time,air,chain):
 	arms[0].rotation=Vector3(shield,-.25 if state==3 else .06,-.32)
 	elbows[0].rotation.x=1.08
 	hands[0].rotation.x=-shield-1.08
-	if enemy:
+	if enemy and rival in [0,1]:
 		# Reach the haft with the off hand using a two-link solve.
 		var goal=weapon.to_global(Vector3(0,0,-.329))
 		var from=arms[0].global_position
@@ -500,3 +532,22 @@ func animate(pos,target,state,f,time,air,chain):
 	if state==9:
 		position.y+=.159
 		rotate_object_local(Vector3.RIGHT,1.55)
+
+
+func start_frame(state):
+	return DuelCore.io(76+int(state==2)) if enemy else (18. if state==2 else 8.)
+
+# Clone only the hierarchy. Meshes and shader resources are shared by style.
+func copy_rig(source):
+	for child in source.get_children():
+		if child.name!="ContactPad":add_child(child.duplicate(0))
+	for key in ["rival","enemy","material","skin_material","scale"]:set(key,source.get(key))
+	for key in ["torso","head","cloak","weapon","buckler","tip"]:
+		var part=source.get(key)
+		if part:set(key,counterpart(source,part))
+	for key in ["hands","thighs","shins","boots","arms","elbows"]:
+		for part in source.get(key):get(key).append(counterpart(source,part))
+
+func counterpart(source,part):
+	if part==source:return self
+	return counterpart(source,part.get_parent()).get_child(part.get_index())

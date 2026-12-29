@@ -56,7 +56,7 @@ func shape(p,pos,r,h,c,top=1.,n=16):
 
 var region=0
 var ledges=[]
-func build(id=0):
+func build(id=0,style=0):
 	region=id
 	DuelCore.io(-1-id)
 	for j in 4:
@@ -90,7 +90,7 @@ func build(id=0):
 	add_child(sun)
 	shore=preload("res://shore.gd").new(self)
 	var ground=shore.ground()
-	ground.visible=region!=1
+	ground.visible=region not in [1,4]
 	var shader=ShaderMaterial.new()
 	Finish.apply(shader,preload("res://ground.gdshader"),["soil","soil_ar","soil_nh","grit","grit_ar","grit_nh"])
 	shader.set_shader_parameter("drain",shore.DRAIN)
@@ -131,7 +131,7 @@ func build(id=0):
 	shore.surfaces.append(gneiss)
 	for j in (0 if region else 10):
 		var a=j*TAU/10+randf_range(-.067,.067)
-		var p=Vector3(sin(a),0,cos(a))*8.87
+		var p=Vector3(sin(a),0,cos(a))*12.87
 		p.y=shore.height(p)
 		shore.fire_nodes.append(p)
 		shape(self,p,.079,1.82,"372331")
@@ -140,7 +140,7 @@ func build(id=0):
 	for i in 2:
 		var actor=preload("res://warrior.gd").new()
 		add_child(actor)
-		actor.build(i)
+		actor.build(i,style)
 		shore.surfaces.append_array([actor.material,actor.skin_material])
 		actors.append(actor)
 		shadows.append([penumbra(.51,.73,.69),penumbra(.51,.73,.69),penumbra(1.37,1.37,.28)])
@@ -159,7 +159,14 @@ func build(id=0):
 		spark.visible=false
 		particles.append(spark)
 	wind.build(self)
-	if region:
+	if region==4:
+		shore.plant_node.hide()
+		shore.stone_node.hide()
+		wind.lake.mesh.size=Vector2(310,310)
+		wind.lake.position.y=-.52
+		sun.directional_shadow_max_distance=46
+		env.fog_density=.007
+	if region in [1,2,3]:
 		preload("res://region.gd").new().dress(self)
 	grade.material=ShaderMaterial.new()
 	grade.material.shader=preload("res://print.gdshader")
@@ -183,7 +190,7 @@ func pose(i,pos,target,state,frame,time,air,chain):
 	var history=trails[i]
 	var ribbon=ribbons[i].mesh
 	ribbon.clear_surfaces()
-	var start=[[8,18],[17,29]][i][0 if state==1 else 1]
+	var start=actor.start_frame(state)
 	if state in [1,2] and frame>=start-4 and frame<start+7:
 		history.append([actor.weapon.global_position,actor.tip.global_position])
 		if history.size()>5:history.pop_front()
@@ -263,7 +270,7 @@ func tracks(i,t):
 		planted[slot]=down
 		if not step or region==1:continue
 		var p=actor.boots[j].global_position-actor.global_basis.z*.048
-		if deck_height(p)>0. or p.y>.21 or Vector2(p.x,p.z).length()>7.88:continue
+		if deck_height(p)>0. or p.y>.21 or Vector2(p.x,p.z).length()>11.88:continue
 		if next_mark>=marks.size():
 			var plane=penumbra(.185,.368,.5)
 			plane.material_override.shader=preload("res://sole.gdshader")
@@ -313,3 +320,17 @@ func dust(i,p):
 	clouds[i].position=p+Vector3.UP*.039
 	clouds[i].gravity=Vector3(wind.speed*2.,-8.,wind.speed*.65)
 	clouds[i].restart()
+
+func swap_rival(style):
+	var old=actors[1]
+	if old.rival==style:return
+	wind.flowing.erase(old.material)
+	shore.surfaces.erase(old.material)
+	shore.surfaces.erase(old.skin_material)
+	old.free()
+	var actor=preload("res://warrior.gd").new()
+	add_child(actor)
+	actor.build(1,style)
+	actors[1]=actor
+	wind.attach(actor.material)
+	shore.surfaces.append_array([actor.material,actor.skin_material])

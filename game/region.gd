@@ -40,10 +40,10 @@ func ship():
 	var board=BoxMesh.new()
 	board.size=Vector3(.193,.32,1.)
 	mesh.mesh=board
-	mesh.instance_count=85
-	for j in 85:
-		var x=(j-42)*.2
-		var length=2.*sqrt(76.-x*x)+rng.randf_range(.05,.33)
+	mesh.instance_count=125
+	for j in 125:
+		var x=(j-62)*.2
+		var length=2.*sqrt(161.-x*x)+rng.randf_range(.05,.33)
 		mesh.set_instance_transform(j,Transform3D(Basis.from_scale(Vector3(1,1,length)),Vector3(x,-.159,0)))
 	deck.multimesh=mesh
 	deck.material_override=stage.shore.surfaces[1]
@@ -51,7 +51,7 @@ func ship():
 	var wood=stage.shore.surfaces[3]
 	for j in 28:
 		var v=Vector3.FORWARD.rotated(Vector3.UP,TAU*j/28.)
-		var a=v*8.55
+		var a=v*12.55
 		var b=a.rotated(Vector3.UP,TAU/28.)
 		beam(a-Vector3.UP*.45,a+Vector3.UP*.63,.069,wood)
 		beam(a+Vector3.UP*.49,b+Vector3.UP*.49,.065,wood)
@@ -65,7 +65,7 @@ func forest():
 	var wood=stage.shore.surfaces[3]
 	for j in 28:
 		var angle=(j+rng.randf())*TAU/28.
-		var p=Vector3(sin(angle),0,cos(angle))*rng.randf_range(10.6,16.6)
+		var p=Vector3(sin(angle),0,cos(angle))*rng.randf_range(15.2,21.6)
 		var radius=rng.randf_range(.15,.52)
 		var end=p+Vector3(rng.randf_range(-.83,.83),10,rng.randf_range(-.83,.83))
 		var tree=beam(p-Vector3.UP,end,radius,wood)
@@ -80,7 +80,7 @@ func forest():
 	leaves.mesh=leaf
 	leaves.instance_count=1650
 	for j in leaves.instance_count:
-		var p=Vector3.FORWARD.rotated(Vector3.UP,rng.randf()*TAU)*rng.randf_range(1.,8.5)
+		var p=Vector3.FORWARD.rotated(Vector3.UP,rng.randf()*TAU)*rng.randf_range(1.,12.5)
 		p.y=stage.shore.height(p)+.009
 		leaves.set_instance_transform(j,Transform3D(Basis(Vector3.UP,rng.randf()*TAU).scaled(Vector3.ONE*rng.randf_range(.47,1.21)),p))
 		leaves.set_instance_color(j,Color("915022").lerp(Color("fbc548"),rng.randf()))
@@ -95,7 +95,7 @@ func passage():
 	for j in 44:
 		var v=Vector3.FORWARD.rotated(Vector3.UP,TAU*(j+rng.randf())/44.)
 		var h=rng.randf_range(.53,2.19)
-		var rock=stage.shape(stage,v*rng.randf_range(10.4,12.2)+Vector3.UP*(h*.5-.51),rng.randf_range(.42,1.14),h,"484849",.64,6)
+		var rock=stage.shape(stage,v*rng.randf_range(14.4,16.2)+Vector3.UP*(h*.5-.51),rng.randf_range(.42,1.14),h,"484849",.64,6)
 		rock.rotation.z=rng.randf_range(-.41,.41)
 		rock.material_override=stage.shore.stone_node.material_override
 
@@ -105,7 +105,7 @@ func weather(id):
 	p.lifetime=[0.,1.2,6.,5.][id]
 	p.preprocess=p.lifetime
 	p.emission_shape=CPUParticles3D.EMISSION_SHAPE_BOX
-	p.emission_box_extents=Vector3(11.,3.,11.)
+	p.emission_box_extents=Vector3(14.,3.,14.)
 	p.direction=Vector3.DOWN
 	p.initial_velocity_min=[0.,9.,1.,1.57][id]
 	p.initial_velocity_max=p.initial_velocity_min*1.3

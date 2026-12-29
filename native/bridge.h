@@ -7,11 +7,17 @@ static GDExtensionVariantFromTypeConstructorFunc write_number;
 static void *class_name;
 #define API(type, key) reinterpret_cast<GDExtensionInterface##type>(get_api(key))
 static double command(int op) {
-    if(op<=-1&&op>=-4){
+    if(op<=-1&&op>=-5){
         match=duel::Match{};
         match.f[0].arena=match.f[1].arena=-op-1;
         return 0;
     }
+    if(op>=60&&op<76){
+        match.rival=(op-60)%4;match.level=(op-60)/4;
+        match.next=40-match.level*8;
+        return 0;
+    }
+    if(op>=76&&op<=77)return match.strike(1,op==77).start;
     if(op>=41&&op<53)return duel::ledges[match.f[0].arena][(op-41)/3][(op-41)%3];
     if(op>=100){match.step(op-100);return match.signal;}
     if(op==20||op==21)return match.f[op-20].y;

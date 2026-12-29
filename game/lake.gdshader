@@ -17,7 +17,7 @@ void fragment(){
  vec2 uv=world.xz;
  vec3 waves=texture(field,uv*.12-direction*wind_clock*.059).rgb;
  vec2 detail=texture(eddies,uv*.37-direction*.16*wind_clock).rg;
- float edge=smoothstep(9.6,10.55,length(uv)+waves.b*.66);
+ float edge=smoothstep(13.6,14.55,length(uv)+waves.b*.66);
  vec3 plane=normalize(cross(dFdx(world),dFdy(world)));
  if(plane.y<0.)plane=-plane;
  plane.xz+=.082*(waves.rg-.5)+.065*(detail-.5);

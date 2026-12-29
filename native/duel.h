@@ -3,12 +3,16 @@ namespace duel {
 enum Action { Idle, Light, Heavy, Guard, Step, Charge, Hurt, Broken, Kick, Dead, Grab, Held, Toss, Cast };
 enum Input { Forward=1, Back=2, Left=4, Right=8, Cut=16, Chop=32, Block=64, Dodge=128, Rush=256, Boot=512, Jump=1024, Wrestle=2048, Spear=4096, Hold=8192 };
 struct Strike {int start,active,end,damage,pressure; double reach;};
-constexpr Strike moves[2][2]={{{8,4,13,13,12,1.5},{18,5,21,26,28,1.5}},{{17,6,22,20,30,2},{29,6,30,36,55,2}}};
-constexpr double ledges[4][4][3]={
+constexpr Strike moves[5][2]={{{8,4,13,13,12,1.5},{18,5,21,26,28,1.5}},{{14,6,22,23,30,2},{29,6,30,36,55,2}},
+ {{12,4,17,14,14,2.62},{21,5,23,27,26,2.86}},
+ {{10,4,15,14,14,1.64},{19,5,22,27,33,1.82}},
+ {{9,4,14,12,17,1.42},{20,6,23,29,43,1.65}}};
+constexpr double ledges[5][4][3]={
  {{-4.8,1.3,.68},{4.8,1.3,.68},{0,-5.9,.86},{0,6,.52}},
  {{-5,0,.45},{5,0,.45},{0,0,0},{0,0,0}},
  {{-4,-3,.57},{4,-3,.74},{0,5,.42},{0,0,0}},
- {{-4.6,3,.61},{4.6,-3,.82},{-2.1,-5.4,.52},{2.1,5.4,.93}}
+ {{-4.6,3,.61},{4.6,-3,.82},{-2.1,-5.4,.52},{2.1,5.4,.93}},
+ {}
 };
 inline double floor_at(double x,double z,int arena=0) {
  for(auto &p:ledges[arena]){
@@ -44,7 +48,8 @@ struct Fighter {
   if(floor_at(x+dx,z+dz,arena)>y+.025)return;
   x+=dx;z+=dz;
   double r=__builtin_sqrt(x*x+z*z);
-  if(r>8){x*=8/r;z*=8/r;}
+  double limit=arena==4?7.5:12.;
+  if(r>limit){x*=limit/r;z*=limit/r;}
  }
 };
 struct Match {
@@ -57,7 +62,7 @@ struct Match {
   if(!p.active)return;
   p.x+=p.vx;p.z+=p.vz;p.y+=p.vy;p.vy-=.006;
   double x=p.x-f[1].x,z=p.z-f[1].z,h=p.y-f[1].y;
-  if(p.y<=floor_at(p.x,p.z,f[0].arena)||p.x*p.x+p.z*p.z>100)p.active=false;
+  if(p.y<=floor_at(p.x,p.z,f[0].arena)||p.x*p.x+p.z*p.z>175)p.active=false;
   else if(x*x+z*z<.31&&h>=0&&h<1.96){
    p.active=false;
    auto &b=f[1];
@@ -68,6 +73,8 @@ struct Match {
    b.enter(b.hp?Hurt:Dead);signal=8;
   }
  }
+ int rival=0,level=1;
+ Strike strike(int i,bool heavy)const{return moves[i?rival+1:0][heavy];}
  bool invulnerable=false;
  Fighter f[2];
  int tick=0,stop=0,signal=0,buffer=0,life=0,plan=0,next=40,source=0;
@@ -81,12 +88,38 @@ struct Match {
   if(tick<next)return plan;
   seed=seed*1664525u+1013904223u;
   int roll=(seed>>16)%100;
-  next=tick+14+roll%10;
-
-  if(floor_at(f[1].x,f[1].z,f[1].arena)<f[0].y&&d<3.5&&f[1].grounded())return plan=Forward|Jump;
-  if(d>1.89)return plan=Forward|(d>4&&roll<40?Rush:0);
-  if(f[1].stamina<960)return plan=Back;
-  return plan=roll<16?Block:roll<26?Right:roll<60?Cut:Chop;
+  if(level==1&&rival==0){
+   next=tick+14+roll%10;
+   if(floor_at(f[1].x,f[1].z,f[1].arena)<f[0].y&&d<3.5&&f[1].grounded())return plan=Forward|Jump;
+   if(d>2.0)return plan=Forward|(d>4&&roll<40?Rush:0);
+   if(f[1].stamina<960)return plan=Back;
+   return plan=roll<16?Block:roll<26?Right:roll<60?Cut:Chop;
+  }
+  const int wait[]={29,17,12,9};
+  next=tick+wait[level]+roll%6;
+  auto &me=f[1],&p=f[0];
+  const double reach=strike(1,false).reach;
+  if(floor_at(me.x,me.z,me.arena)<p.y&&d<3.5&&me.grounded())return plan=Forward|Jump;
+  if(level>=2&&me.stamina>=960){
+   if(spear.active&&roll<level*28)return plan=Dodge|Left;
+   if(p.action==Guard&&d<1.75)return plan=Boot;
+   if((p.action==Light||p.action==Heavy||p.action==Grab)&&d<2.36){
+    if(p.frame>=13)return plan=Forward|Cut;
+    if(roll<level*19)return plan=p.action==Grab?Dodge:Block;
+   }
+   if(p.action==Hurt||p.action==Broken)return plan=d>reach+.4?Rush:Cut;
+  }
+  if(me.stamina<480)return plan=Back;
+  if(d>reach+.12){
+   if(d>3.2&&roll<18+level*24&&me.stamina>=1200)return plan=Rush|Forward;
+   return plan=Forward;
+  }
+  if(level==0&&roll<40)return plan=Right;
+  if(rival==1&&d<1.78&&roll<45)return plan=Back;
+  if(rival==2&&roll<31&&p.action!=Guard)return plan=Block;
+  if(rival==3&&p.action==Guard)return plan=Chop;
+  if(level>=2&&p.action==Idle&&roll<18)return plan=Cut;
+  return plan=roll<11?Block:roll<17?Right:roll<(rival==0?54:74)?Cut:Chop;
  }
  void update(int i,int keys){
   Fighter &a=f[i],&b=f[1-i];
@@ -121,7 +154,8 @@ struct Match {
     if(a.frame<=6&&d>1.24)a.move(x*.078,z*.078);
     if(a.frame==9&&d<1.84&&b.y-a.y<1.15&&b.action!=Step){
      bool shield=b.action==Guard;
-     b.hp=b.hp>14?b.hp-14:0;b.enter(!b.hp?Dead:shield?Broken:Hurt);
+     if(!i||!invulnerable){b.hp=b.hp>14?b.hp-14:0;}
+     b.enter(!b.hp?Dead:shield?Broken:Hurt);
      b.pushX=x*.164;b.pushZ=z*.164;signal=9;source=i;stop=5;
     }
     if(a.frame>=24)a.enter(Idle);
@@ -144,10 +178,10 @@ struct Match {
    return;
   }
   if(a.action==Light||a.action==Heavy){
-   auto m=moves[i][a.action==Heavy];
-   if(!i&&a.spent&&a.frame>=m.start+m.active){
-    if(a.action==Light&&a.chain<5&&(keys&(Cut|Chop))&&a.stamina>=((keys&Chop)?1080:480)){
-     a.enter(keys&Chop?Heavy:Light);a.pay(keys&Chop?18:8);++a.chain;buffer=0;
+   auto m=strike(i,a.action==Heavy);
+   if((!i||level>=1)&&a.spent&&a.frame>=m.start+m.active){
+    if(a.action==Light&&a.chain<(i?(level<2?2:level):5)&&(keys&(Cut|Chop))&&a.stamina>=((keys&Chop)?1080:480)){
+     a.enter(keys&Chop?Heavy:Light);a.pay(keys&Chop?18:8);++a.chain;if(!i)buffer=0;
     }else if(a.frame>=m.start+m.active+m.end*3/5&&(keys&(Jump|Dodge)))a.enter(Idle);
    }
    if(a.frame>=m.start+m.active+m.end)a.enter(Idle);
@@ -182,7 +216,7 @@ struct Match {
    }else if((keys&Block)&&a.grounded()&&a.guard>0){
     if(before!=Guard){a.enter(Guard);a.parry=tick-a.lastGuard<30?4:i?8:10;a.lastGuard=tick;}
    }else if(before==Idle){
-    if(!i&&a.grounded()&&(keys&Boot)&&a.stamina>=600){a.enter(Kick);a.pay(10);}
+    if(a.grounded()&&(keys&Boot)&&a.stamina>=600){a.enter(Kick);a.pay(10);}
     else if(!i&&a.grounded()&&(keys&Wrestle)&&a.stamina>=960){a.enter(Grab);a.pay(16);}
     else if(!i&&(keys&Spear)&&a.ammo&&!spear.active){a.enter(Cast);}
     else if((keys&Rush)&&a.stamina>=1200){a.enter(Charge);a.pay(20);}
@@ -194,7 +228,7 @@ struct Match {
   }
   double advance=0,strafe=0;
   if(a.action==Idle||a.action==Guard){
-   double v=a.action==Guard?.038:i?.061:.133;
+   double v=a.action==Guard?.038:i?.049+.012*level:.133;
    if(dir&&side)v*=.7071;
    advance=v*dir;strafe=v*side;
   }
@@ -217,14 +251,14 @@ struct Match {
  bool contact(int i){
   auto &a=f[i];
   if((a.action!=Light&&a.action!=Heavy)||a.spent)return false;
-  auto m=moves[i][a.action==Heavy];
+  auto m=strike(i,a.action==Heavy);
   if(f[1-i].y-a.y>1.04||a.y-f[1-i].y>1.4)return false;
   if(a.frame<m.start||a.frame>=m.start+m.active||distance()>m.reach+.18)return false;
   a.spent=true;
   return true;
  }
  void hit(int i,bool heavy){
-  auto &a=f[i],&b=f[1-i];auto m=moves[i][heavy];
+  auto &a=f[i],&b=f[1-i];auto m=strike(i,heavy);
   source=i;
   if(b.action==Step&&b.frame<12){
    a.spent=false;
@@ -246,10 +280,11 @@ struct Match {
     double force=(a.chain==5?.249:.105)/(distance()+1e-8);
     b.pushX=(b.x-a.x)*force;b.pushZ=(b.z-a.z)*force;
    }
+   if(i&&level==0)damage=damage*3/4;
    if(!i||!invulnerable){b.hp-=damage;}
    b.posture+=m.pressure/2;a.gain(heavy?30:20);b.gain(10);
    if(b.hp<=0){b.hp=0;b.enter(Dead);}
-   else if(b.action!=Broken&&!(i==0&&!heavy&&b.action==Heavy&&b.frame<29))b.enter(Hurt);
+   else if(b.action!=Broken&&!(i==0&&rival==0&&!heavy&&b.action==Heavy&&b.frame>=24&&b.frame<29))b.enter(Hurt);
    signal=heavy?4:1;stop=heavy?7:4;
   }
   for(auto &p:f)if(p.hp&&p.posture>=100){

@@ -12,7 +12,7 @@ func run():
 	var margin=Rect2(dims*.08,dims*.84)
 	for i in 500:
 		var p=Vector3(randf_range(-7,7),randf_range(0,4.6),randf_range(-7,7))
-		var offset=Vector3.FORWARD.rotated(Vector3.UP,TAU*i/500.)*randf_range(1.16,16)
+		var offset=Vector3.FORWARD.rotated(Vector3.UP,TAU*i/500.)*randf_range(1.16,24)
 		var target=p+offset
 		target.y=randf_range(0,4.6)
 		cam.frame([p,target],true,i%3==0,.07)

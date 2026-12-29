@@ -20,7 +20,7 @@ func _init(scene):
 	if channel.is_compressed():channel.decompress()
 
 func field(p):
-	var uv=(Vector2(p.x,p.z)/24.+Vector2(.5,.5))*terrain.get_width()
+	var uv=(Vector2(p.x,p.z)/36.+Vector2(.5,.5))*terrain.get_width()
 	var i=Vector2i(uv.floor())
 	var w=uv-Vector2(i)
 	var a=terrain.get_pixelv(i).lerp(terrain.get_pixelv(i+Vector2i.RIGHT),w.x)
@@ -29,16 +29,16 @@ func field(p):
 
 func height(p):
 	var r=Vector2(p.x,p.z).length()
-	if r<=8.07:return 0.
+	if r<=12.07:return 0.
 	var h=field(p)
-	return smoothstep(8.07,8.95,r)*(.09+(h.r-.5)*1.56+h.g*.06)-smoothstep(9.07,10.6,r)*2.1
+	return smoothstep(12.07,12.95,r)*(.09+(h.r-.5)*1.56+h.g*.06)-smoothstep(13.07,14.6,r)*2.1
 
 func ground():
 	var surface=SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var sectors=136
 	for j in 26:
-		var r=8.03 if not j else 8.03+j*.1
+		var r=12.03 if not j else 12.03+j*.1
 		for i in sectors:
 			var a=i*TAU/sectors
 			var p=Vector3(sin(a),0,cos(a))*r
@@ -103,6 +103,12 @@ func accept(p,spacing):
 	return true
 
 func scatter():
+	if root.region==4:
+		stone_node=MeshInstance3D.new()
+		plant_node=MeshInstance3D.new()
+		root.add_child(stone_node)
+		root.add_child(plant_node)
+		return
 	for key in ["grass","rock"]:
 		var st=SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -111,7 +117,7 @@ func scatter():
 		samples.clear()
 		for j in [380,1040,500][layer]:
 			var a=rng.randf()*TAU
-			var r=rng.randf_range([8.62,8.11,.2][layer],[9.44,9.1,8.6][layer])
+			var r=rng.randf_range([12.62,12.11,.2][layer],[13.44,13.1,12.6][layer])
 			var p=Vector3(sin(a),0,cos(a))*r
 			var mask=field(p)
 			if layer==1 and (mask.g>.75 or mask.a+rng.randf()<.76):continue

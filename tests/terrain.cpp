@@ -7,8 +7,8 @@
 using namespace duel;
 int main(){
  int count=0,blocked=0;
- for(int arena=0;arena<4;++arena)for(int i=-80;i<=80;i++) for(int j=-80;j<=80;j++){
-  if(i*i+j*j>6400)continue;
+ for(int arena=0;arena<4;++arena)for(int i=-120;i<=120;i++) for(int j=-120;j<=120;j++){
+  if(i*i+j*j>14400)continue;
   double x=i*.1,z=j*.1;
   for(auto delta: {std::pair<double,double>{.05,0},{-.05,0},{0,.05},{0,-.05}}){
    Fighter a;a.arena=arena;
@@ -22,7 +22,7 @@ int main(){
     assert(a.x!=x || a.z!=z);
    }
    for(int k=0;k<60;k++)a.gravity();
-   assert(a.grounded() && a.y==floor_at(a.x,a.z,arena) && std::hypot(a.x,a.z)<=8.000001);
+   assert(a.grounded() && a.y==floor_at(a.x,a.z,arena) && std::hypot(a.x,a.z)<=12.000001);
    ++count;
   }
  }

@@ -14,7 +14,7 @@ func frame(pos,snap,charging,shake):
 	var d=flat.length()
 	var center=pos[0].lerp(pos[1],.55)+Vector3.UP*(1.32 if vista else .99)
 	focus=center if snap else focus.lerp(center,.56)
-	var reach=clampf(3.28+.62*d,3.85,13.5)+abs(pos[0].y-pos[1].y)*.8
+	var reach=clampf(3.28+.62*d,3.85,20.5)+abs(pos[0].y-pos[1].y)*.8
 	boom=reach if snap else lerpf(boom,reach,.45 if reach>boom else .16)
 	var desired=lerpf(49.,71.,clampf((d-2.)/12.,0.,1.))+(7 if charging else 0)
 	fov=desired if snap else lerpf(fov,desired,.29)
@@ -29,7 +29,7 @@ func frame(pos,snap,charging,shake):
 	# Back off to contain both body envelopes, including jumps.
 	var dims=get_viewport().get_visible_rect().size
 	var safe=Rect2(dims*.084,dims*.832)
-	for pass_index in 6:
+	for pass_index in 14:
 		var valid=true
 		for p in pos:
 			for y in [0.,2.13]:

@@ -10,3 +10,4 @@ g++ -std=c++17 -shared -fPIC -O2 -Ibuild native/bootstrap.cpp -o game/bin/skjald
 godot --headless --path game --import
 godot --headless --path game --export-release Web
 cp notices/*.txt build/web/
+python3 tools/loader.py

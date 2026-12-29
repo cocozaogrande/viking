@@ -4,7 +4,12 @@ extends Node3D
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	if "--smoke" not in args:
-		get_tree().change_scene_to_file.call_deferred("res://duel.tscn")
+		TranslationServer.set_locale("pt_BR")
+		for child in get_children():child.hide()
+		var panel=Control.new()
+		add_child(panel)
+		panel.draw.connect(func():preload("res://gallery.gd").loading(panel,1,tr("LOADING")))
+		prepare.call_deferred()
 		return
 	var locale := "en_US" if "--en" in args else "pt_BR"
 	TranslationServer.set_locale(locale)
@@ -49,3 +54,7 @@ func capture() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_tree().quit()
+
+func prepare():
+	await RenderingServer.frame_post_draw
+	get_tree().change_scene_to_file("res://duel.tscn")

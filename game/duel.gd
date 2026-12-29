@@ -1,5 +1,8 @@
 extends Node3D
-const RIVALS=preload("res://rivals.png")
+const Gallery=preload("res://gallery.gd")
+var choice=1
+var loading=false
+var pointer=Vector2(-1,-1)
 const TITLE=preload("res://fonts/Cinzel.ttf")
 var stage=preload("res://stage.gd").new()
 var camera=preload("res://framing.gd").new()
@@ -92,15 +95,22 @@ func suspend():
 	if not touch_mode or immortal or tape.is_empty():return
 	var out=FileAccess.open(checkpoint+".tmp",FileAccess.WRITE)
 	if not out:return
-	out.store_32(4102)
+	out.store_32(4103)
+	out.store_32(arena)
 	out.store_buffer(tape.to_byte_array())
 	out.close()
 	DirAccess.rename_absolute(checkpoint+".tmp",checkpoint)
 
 func restore():
 	var saved=FileAccess.open(checkpoint,FileAccess.READ)
-	if not saved or saved.get_length()>4000004 or saved.get_32()!=4102:return
-	tape=saved.get_buffer(saved.get_length()-4).to_int32_array()
+	if not saved or saved.get_length()>4000008:return
+	var version=saved.get_32()
+	if version not in [4102,4103]:return
+	var id=saved.get_32() if version==4103 else 0
+	if id>3:return
+	if id!=arena:change_stage(id)
+	choice=arena
+	tape=saved.get_buffer(saved.get_length()-saved.get_position()).to_int32_array()
 	for key in tape:DuelCore.io(100+key)
 	mode=2
 	refresh(true)
@@ -136,11 +146,14 @@ func toggle():
 	touch.clear();thumb=-1;look_finger=-1;knob=Vector2.ZERO
 	queued=0
 	if mode in [0,3]:
+		choice=arena
 		reset()
 		mode=1
 	else:
 		mode=2 if mode==1 else 1
-	if mode==1 and not stage.wind.audio:stage.wind.start_air()
+	if mode==1:
+		if not stage.wind.audio:stage.wind.start_air()
+		elif not stage.wind.audio.playing:stage.wind.audio.play()
 	if mode==2:suspend()
 	hud.queue_redraw()
 
@@ -154,7 +167,99 @@ func _notification(what):
 		queued=0
 		hud.queue_redraw()
 
+func choose(id):
+	choice=posmod(id,4)
+	hud.queue_redraw()
+
+func home_menu():
+	if mode==2 and touch_mode and FileAccess.file_exists(checkpoint):DirAccess.remove_absolute(checkpoint)
+	if stage.wind.audio:stage.wind.audio.stop()
+	for player in sounds.values():player.stop()
+	Engine.time_scale=1.
+	mode=0
+	debug_view=false
+	quality_label=0
+	hud.queue_redraw()
+
+func launch():
+	if loading:return
+	loading=true
+	hud.queue_redraw()
+	await RenderingServer.frame_post_draw
+	if choice!=arena:
+		change_stage(choice)
+	camera.orbit=0.
+	mode=0
+	toggle()
+	for i in 2:await RenderingServer.frame_post_draw
+	loading=false
+	hud.queue_redraw()
+
+func change_stage(id):
+	stage.remove_child(lance)
+	stage.free()
+	stage=preload("res://stage.gd").new()
+	add_child(stage)
+	arena=id
+	choice=id
+	stage.build(id)
+	camera.vista=id>0
+	stage.add_child(lance)
+	set_quality(quality)
+	quality_label=0
+
+func switch_language():
+	language="en_US" if language=="pt_BR" else "pt_BR"
+	TranslationServer.set_locale(language)
+	hud.queue_redraw()
+
+func click_menu(pos):
+	if pos.y>=628:
+		if touch_mode:
+			if pos.x<477:set_quality((quality+1)%4)
+			elif pos.x>803:
+				battery=not battery
+				Engine.max_fps=30 if battery else 60
+			else:remapping=true
+			preferences()
+		elif not mode and pos.x>882:set_quality((quality+1)%4)
+		hud.queue_redraw()
+		return
+	if mode==0:
+		if pos.y<104 and pos.x>1090:switch_language()
+		elif pos.y>=481 and pos.y<=612 and pos.x>=60 and pos.x<1220:choose(int((pos.x-60)/291.))
+		elif Rect2(51,346,330,88).has_point(pos):launch()
+	elif Rect2(54,486,400,82).has_point(pos):home_menu()
+	elif Rect2(54,397,400,85).has_point(pos):
+		if mode==2:toggle()
+		else:launch()
+
 func _input(e):
+	if loading:return
+	if mode!=1 and e is InputEventMouseMotion:
+		pointer=e.position
+		hud.queue_redraw()
+	if mode!=1 and not remapping:
+		if e is InputEventKey and e.pressed and not e.echo:
+			if mode==0 and e.keycode in [KEY_A,KEY_LEFT,KEY_D,KEY_RIGHT]:
+				choose(choice+(-1 if e.keycode in [KEY_A,KEY_LEFT] else 1))
+				return
+			if mode!=0 and e.keycode==KEY_M:
+				home_menu()
+				return
+			if e.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:
+				if mode==2:toggle()
+				else:launch()
+				return
+		if e is InputEventJoypadButton and e.pressed:
+			gamepad=true
+			if mode==0 and e.button_index in [JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_RIGHT]:
+				choose(choice+(-1 if e.button_index==JOY_BUTTON_DPAD_LEFT else 1))
+			elif e.button_index==JOY_BUTTON_B:home_menu()
+			elif e.button_index in [JOY_BUTTON_START,JOY_BUTTON_A]:
+				if mode==2:toggle()
+				else:launch()
+			return
 	if e is InputEventScreenTouch or e is InputEventScreenDrag:
 		touch_mode=true
 		if e is InputEventScreenTouch and not e.pressed:
@@ -185,17 +290,7 @@ func _input(e):
 				hud.queue_redraw()
 			return
 		if mode!=1:
-			if e is InputEventScreenTouch:
-				if e.position.y>604 and e.position.x<520:set_quality((quality+1)%4)
-				elif e.position.y>604 and e.position.x>760:
-					battery=not battery
-					Engine.max_fps=30 if battery else 60
-					hud.queue_redraw()
-				elif e.position.y>604:
-					remapping=true
-					hud.queue_redraw()
-				else:toggle()
-				preferences()
+			if e is InputEventScreenTouch:click_menu(e.position)
 			return
 		var pt=e.position
 		if pt.y<110 and e is InputEventScreenTouch:
@@ -219,7 +314,7 @@ func _input(e):
 			if look_finger<0:look_finger=e.index
 		return
 	if e is InputEventMouseButton and e.pressed and e.device!=-1:
-		if mode!=1: toggle()
+		if mode!=1:click_menu(e.position)
 		elif e.button_index==1: queued|=16
 		elif e.button_index==2: queued|=32
 	if e is InputEventKey and e.pressed and not e.echo:
@@ -247,7 +342,7 @@ func _input(e):
 			language="en_US" if language=="pt_BR" else "pt_BR"
 			TranslationServer.set_locale(language)
 			hud.queue_redraw()
-		if e.keycode in [KEY_ENTER,KEY_P,KEY_ESCAPE]: toggle()
+		if e.keycode in [KEY_ENTER,KEY_P,KEY_ESCAPE] and mode in [1,2]: toggle()
 		if mode==1 and e.keycode in controls: queued|=16<<controls.find(e.keycode)
 	if e is InputEventJoypadButton and e.pressed:
 		gamepad=true
@@ -255,7 +350,7 @@ func _input(e):
 		elif mode==1 and e.button_index in pad: queued|=16<<pad.find(e.button_index)
 
 func _physics_process(_delta):
-	if mode!=1 or (frozen and not single_step):return
+	if loading or mode!=1 or (frozen and not single_step):return
 	single_step=false
 	var keys=queued
 	queued=0
@@ -360,61 +455,114 @@ func touch_buttons():
 		hud.draw_arc(pos,50,0,TAU,36,Color("efd09eac"),2)
 		label(tr("BTN"+str(k)),pos.x,pos.y+6,18)
 
+func arena_name(i):
+	return tr("ARENA"+str(i))
+
+func clock_text():
+	var seconds=int(DuelCore.io(9)/60.)
+	return "%02d:%02d"%[int(seconds/60.),seconds%60]
+
+func button(x,y,w,text,primary=true):
+	var focus=Rect2(x,y,w,58).has_point(pointer)
+	var fill="ffe0a5" if focus else "e7bd7d"
+	box(x,y,w,58,fill if primary else "1d2b35e6")
+	hud.draw_rect(Rect2(x+4,y+4,w-8,50),Color("644931b3" if primary else "d6bb8b99"),false,1.)
+	label(text,x+w*.5,y+37,22,"101b24" if primary else "fff2ce",1,w-15)
+
+func footer():
+	box(0,633,1280,87,"081119ea")
+	box(62,633,1156,1,"d7bc8d58")
+	var q=tr("QUALITY"+str(quality)).trim_prefix("F2   ·   ")
+	if touch_mode:
+		label(q,195,684,22)
+		label(tr("LAYOUT"),640,684,22)
+		label("30 FPS" if battery else "60 FPS",1070,684,22)
+	else:
+		label(tr("NAVPAD" if gamepad else "NAV") if mode==0 else tr("PAD" if gamepad else "KEYS"),640 if mode else 365,682,16,"d7ddde",1 if mode else 0,1240 if mode else 606)
+		if not mode:label("F2    ·    "+q,1058,682,17,"eac58a",2,316)
+
+func home():
+	Gallery.backdrop(hud,choice)
+	Gallery.crest(hud,Vector2(85,63),25)
+	label(tr("CAMPAIGN"),310,69,16,"ebcb95",0,370)
+	box(1116,38,103,44,"06111ac9")
+	label(tr("LANG"),1167,66,16)
+	hud.draw_string(TITLE,Vector2(59,202),"SKJALDBORG",0,830,83,Gallery.IVORY)
+	box(65,226,78,2,"e7bd7d")
+	label("EIRIK    ×    TORVALD",368,234,19,"f3dba8",0,410)
+	hud.draw_string(TITLE,Vector2(65,326),arena_name(choice),0,760,42,Gallery.IVORY)
+	button(65,361,295,tr("START"))
+	label(tr("SELECT"),270,474,16,"efcd91",0,410)
+	label("%02d    /    04"%(choice+1),1144,474,16,"efcd91",2,140)
+	for j in 4:
+		var x=65+j*291
+		var rect=Rect2(x,490,275,113)
+		var active=choice==j
+		Gallery.art(hud,j,rect)
+		Gallery.shade(hud,rect,Color("07131a10" if active else "07131a62"),Color("040c12fc"),true)
+		hud.draw_rect(rect,Gallery.GOLD if active else Color("ead6af" if rect.has_point(pointer) else "b1c4ce60"),false,3. if active else 1.)
+		if active:
+			box(x+118,486,39,7,"ebc587")
+		label(arena_name(j),x+138,581,20,"ffdfac" if active else "eef2ef",1,263)
+	footer()
+
+func panel():
+	Gallery.shade(hud,Rect2(0,0,1280,720),Color("050e17ff"),Color("06101958"))
+	Gallery.crest(hud,Vector2(92,103),28)
+	label(arena_name(arena).to_upper(),350,111,20,"eac58a",0,412)
+	var title=tr("PAUSE" if mode==2 else "WIN" if DuelCore.io(2)>0 else "LOSS")
+	hud.draw_string(TITLE,Vector2(64,239),title,0,900,78,Gallery.IVORY)
+	box(68,267,430,1,"cfa66c")
+	label(tr("TIME")+"    "+clock_text(),318,317,23,"eac58a",0,500)
+	label(tr("TIP") if mode==2 else "Eirik   %d     ×     %d   Torvald"%[DuelCore.io(2),DuelCore.io(12)],400,363,19,"d8e2e4",0,664)
+	button(68,416,360,tr("RESUME" if mode==2 else "AGAIN"))
+	button(68,496,360,tr("ARENAS" if touch_mode or gamepad else "RETURN"),false)
+	footer()
+
 func draw_hud():
+	if loading:
+		Gallery.loading(hud,choice,tr("LOADING")+"    ·    "+arena_name(choice))
+		return
 	if remapping:
-		box(0,0,1280,720,"0d1b26ec")
-		label(tr("SWAP"),388,147,23,"fff4da",1,734)
-		label(tr("ALPHA")%int(opacity*100),365,255,25)
-		label(tr("DONE"),365,435,28)
+		Gallery.backdrop(hud,choice)
+		box(0,0,1280,720,"05111bbb")
+		Gallery.crest(hud,Vector2(358,64),30)
+		label(tr("SWAP"),364,149,21,"fff4da",1,700)
+		button(147,220,430,tr("ALPHA")%int(opacity*100),false)
+		button(147,398,430,tr("DONE"))
 		touch_buttons()
 		return
-	draw_scene_ui()
-	if touch_mode and mode!=1:
-		label(tr("QUALITY"+str(quality)).trim_prefix("F2   ·   "),212,669,24)
-		label(tr("LAYOUT"),640,669,24)
-		label("30 FPS" if battery else "60 FPS",1070,669,24)
-	if quality_label>0:
-		box(470,608,340,41,"131a23eb")
-		label(tr("QUALITY"+str(quality)),640,636,18)
+	if mode==0:home()
+	elif mode==1:draw_scene_ui()
+	else:panel()
+	if quality_label>0 and mode==1:
+		box(478,577,324,39,"09121cd9")
+		label(tr("QUALITY"+str(quality)),640,603,17)
 
 func draw_scene_ui():
 	var gold="efbd72"
-	var dark="101820df"
-	if mode==0:
-		hud.draw_texture_rect(RIVALS,Rect2(0,0,1280,720),false)
-		for k in 140:
-			hud.draw_rect(Rect2(0,720-k*2,1280,2),Color(.02,.035,.06,.94*(1.-k/140.)))
-		label(tr("FJORD"),640,208,17,gold)
-		heading("SKJALDBORG",640,306,65,"fff4da",640)
-		heading("Eirik   ×   Torvald",640,352,24,gold,500)
-		box(503,492,274,59,gold)
-		box(506,495,268,53,"17141a")
-		label(tr("START"),640,529,22,"ffdda3")
-		label(tr("TAP" if touch_mode else "ENTER"),640,583,16,"fff4da",1,820)
-		if not touch_mode:label(tr("PAD" if gamepad else "KEYS"),640,680,18,"fff4d9",1,1260)
-		return
+	Gallery.shade(hud,Rect2(0,0,1280,151),Color("040d15db"),Color("040d1500"),true)
 	for i in 2:
-		var x=109+i*604
-		var edge=22 if not i else 1170
-		box(x-6,18,470,66,"0b101acd")
-		box(edge,12,88,83,gold)
-		hud.draw_texture_rect_region(RIVALS,Rect2(edge+2,14,84,79),Rect2(148 if not i else 1075,163,471,444))
-		heading(["Eirik","Torvald"][i],x+63 if not i else x+394,42,22,"fff2ce",145)
+		var x=59 if not i else 759
+		var color="77d5ce" if not i else "ea865e"
+		var hp=int(DuelCore.io(10*i+2))
+		var side=2 if i else 0
+		hud.draw_string(TITLE,Vector2(x,39),"Torvald" if i else "Eirik",side,462,26,Gallery.IVORY)
+		label(str(hp),x+231,38,19,gold,2-side,462)
 		for j in 4:
-			var width=[456,456,222,222][j]
+			var width=[462,462,226,226][j]
 			var value=DuelCore.io(10*i+j+2)/(180. if j==0 else 100.)
-			var left=x+(234 if j==3-i else 0) if j>1 else x
-			var top=[48,65,75,75][j]
-			var h=[14,6,5,5][j]
-			box(left,top,width,h,"43454a")
-			var shade="73dbf5" if not i else "ef7252"
-			box(left+(width*(1-value) if i else 0),top,width*value,h,[shade,"8ecc84","ffcb58","ec4853"][j])
-		label(str(int(DuelCore.io(10*i+2))),x+228,40,17,gold,2 if not i else 0,454)
-	label(tr("DUEL"),640,51,16,gold)
-	for j in 3:
-		hud.draw_circle(Vector2(122+18*j,94),6,Color("97eaff" if DuelCore.io(26)>j else "1d2234"))
-	box(177,91,94,6,"292e38")
-	box(177,91,.94*DuelCore.io(27),6,gold)
+			var left=x+(236 if j==3-i else 0) if j>1 else x
+			var top=[48,67,77,77][j]
+			var h=[14,6,4,4][j]
+			box(left-1,top-1,width+2,h+2,"071017db")
+			box(left+(width*(1-value) if i else 0),top,width*value,h,[color,"b6cd8d","ffcd72","ee6456"][j])
+		for j in range(1,6):box(x+j*77,48,1,14,"10182077")
+	Gallery.crest(hud,Vector2(640,32),21)
+	label(clock_text(),640,78,20,"fff7e6")
+	for j in 3:hud.draw_circle(Vector2(65+18*j,101),5,Color("97eaff" if DuelCore.io(26)>j else "1d2234"))
+	box(120,98,94,6,"292e38")
+	box(120,98,.94*DuelCore.io(27),6,gold)
 	if mode==1:
 		if debug_view:
 			box(30,123,394,123,"0a1422db")
@@ -441,24 +589,9 @@ func draw_scene_ui():
 			hud.draw_circle(origin+knob,41,Color("e7d1a9aa"))
 			touch_buttons()
 		else:
-			box(0,668,1280,52,"0b1119bd")
+			Gallery.shade(hud,Rect2(0,626,1280,94),Color("06101700"),Color("061017f2"),true)
 			label(tr("PAD" if gamepad else "KEYS"),640,701,17,"fff4d9",1,1260)
 		return
-	box(0,96,1280,624,"06101d47")
-	box(303,218,674,300,"0a151dec")
-	box(303,218,674,3,gold)
-	box(303,515,674,3,gold)
-	label(tr("FJORD"),640,270,18,gold)
-	var title="SKJALDBORG" if mode==0 else tr("PAUSE" if mode==2 else "WIN" if DuelCore.io(2)>0 else "LOSS")
-	label(title,640,338,53,"fff4db",1,650)
-	label(tr("TIP"),640,381,18,"e2dfce",1,660)
-	box(433,411,414,60,gold)
-	label(tr("START" if mode==0 else "AGAIN" if mode==3 else "RESUME"),640,449,22,"19232c")
-	label(tr("TAP" if touch_mode else "ENTER"),640,499,15,"fff4da",1,640)
-	if not touch_mode:
-		box(0,640,1280,80,dark)
-		label(tr("KEYS"),640,672,18,"fff4d9",1,1260)
-		label(tr("BARS"),640,703,16,gold,1,1260)
 
 func shutdown():
 	if stage.wind.audio:stage.wind.audio.stop()

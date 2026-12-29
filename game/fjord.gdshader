@@ -29,7 +29,7 @@ void sky(){
   float turn=atan(v.x,-v.z)-.54;
   float u=1.-abs(fract(turn/6.2831853+.348)*2.-1.);
   float elevation=region==1?.773:region==2?.751:.693;
-  float q=elevation-y*(region==1?2.18:1.91);
+  float q=elevation-y*(region==1?3.08:region==3?2.85:1.91);
   float lod=AT_CUBEMAP_PASS?0.:focus_bias*.67;
   vec3 vista=textureLod(coast,vec2(.006+.988*u,(float(region-1)+clamp(q,.026,.976))/3.),lod).rgb;
   vec3 zenith=region==1?vec3(.58,.61,.64):region==2?vec3(.18,.24,.092):vec3(.085,.36,.63);

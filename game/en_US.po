@@ -147,3 +147,15 @@ msgstr "%d HITS"
 
 msgid "AMMO"
 msgstr "Spears × %d"
+
+msgid "LAYOUT"
+msgstr "Controls"
+
+msgid "SWAP"
+msgstr "Tap two buttons to swap positions."
+
+msgid "ALPHA"
+msgstr "Opacity   %d%%"
+
+msgid "DONE"
+msgstr "Save and return"

@@ -33,6 +33,14 @@ var stride=0.
 var prev=Vector3.ZERO
 var facing=0.
 var first=true
+var airborne=false
+var compression=0.
+var mantle_pitch=0.
+var follow=0.
+var last_pose=-1
+var blend=0.
+var previous=[]
+var parts_to_blend=[]
 
 func bone(p,at):
 	var n=MeshInstance3D.new()
@@ -297,10 +305,19 @@ func gear():
 		rod(weapon,STEEL,Vector3(0,-.118,-1.123),Vector3(0,.089,-1.123),.067)
 
 func animate(pos,target,state,f,time,air,chain):
+	if parts_to_blend.is_empty():
+		parts_to_blend=[torso,head,arms[0],arms[1],elbows[0],elbows[1],weapon,thighs[0],thighs[1],shins[0],shins[1]]
+		previous.resize(parts_to_blend.size())
+	var pose=state+int(air>0)*20
+	if last_pose!=pose:
+		if last_pose>=0:
+			for k in parts_to_blend.size():previous[k]=parts_to_blend[k].quaternion
+			blend=1.
+		last_pose=pose
 	var delta=pos-prev
 	var moving=not first and delta.length()>.003
 	if moving:
-		stride+=minf(delta.length(),.19)*TAU/1.8
+		stride+=minf(Vector2(delta.x,delta.z).length(),.19)*TAU/2.05
 		travel=Vector3(delta.x,0,delta.z).normalized()
 	stride_weight=move_toward(stride_weight,1. if moving else 0.,.22)
 	first=false
@@ -319,13 +336,21 @@ func animate(pos,target,state,f,time,air,chain):
 	var blade=.17 if enemy else .42
 	var shield=.56
 	var elbow=1.03
-	if state in [1,2,8]:
-		var delay=38. if state==8 else [[8.,18.],[17.,29.]][enemy][state-1]
+	var kick=0.
+	var snap=0.
+	weapon.visible=state not in [10,13]
+	if not state and moving and not air:
+		raise_arm-=.53*stride_weight+.39*gait
+		shield-=.27*stride_weight-.38*gait
+		twist+=.26*gait
+		elbow-=.27*stride_weight
+	if state in [1,2]:
+		var delay=[[8.,18.],[17.,29.]][enemy][state-1]
 		var wind=smoothstep(0.,delay*.7,f)
 		var cut=smoothstep(delay-3.5,delay+2.,f)
 		var weight=1.-smoothstep(delay+3.,delay+(12 if state==1 else 20),f)
-		var high=state!=1 or enemy
-		var flip=-1 if chain==2 else 1
+		var high=state!=1 or enemy or chain in [3,5]
+		var flip=-1 if chain%2==0 else 1
 		twist+=flip*weight*(-1.18*wind+2.46*cut)
 		raise_arm+=weight*((2.14 if high else .9)*wind-(1.39 if high else .29)*cut)
 		elbow-=weight*.69*cut
@@ -333,39 +358,94 @@ func animate(pos,target,state,f,time,air,chain):
 		blade+=weight*(.55*wind-2.03*cut)
 		pitch+=weight*(.24*wind-.61*cut)
 		crouch+=.119*weight*cut
+		roll+=flip*.29*weight*sin(cut*PI)
+		if chain>=4:blade+=.67*weight*flip
+	elif state==8:
+		kick=smoothstep(0.,5.,f)*(1.-smoothstep(13.,22.,f))
+		snap=smoothstep(5.,9.,f)*(1.-smoothstep(10.,15.,f))
+		pitch=.34*kick
+		twist=-.31*kick
+		roll=-.23*kick
+		raise_arm=-.52*kick
+		shield=.98*kick
+		crouch=.041+.089*(1.-snap)*kick
+	elif state==10:
+		var take=smoothstep(1.,7.,f)*(1.-smoothstep(21.,32.,f))
+		var cast=smoothstep(12.,20.,f)
+		raise_arm=1.33*take
+		shield=1.18*take
+		elbow=.46+.37*sin(cast*PI)
+		twist=take*(-.7+1.93*cast)
+		pitch=take*(-.57+.59*sin(cast*PI))
+		crouch+=.14*take*(1.-cast)
+	elif state==11:
+		pitch=-.65
+		crouch=.16
+		roll=-.38
+	elif state==12:
+		pitch=1.19
+		twist=.92
+		roll=.58
+	elif state==13:
+		var draw=smoothstep(0.,6.,f)
+		var release=smoothstep(6.,11.,f)
+		var weight=1.-smoothstep(12.,25.,f)
+		raise_arm=(2.95*draw-2.11*release)*weight
+		elbow=(.78-.62*release)*weight
+		twist=(-.87*draw+1.83*release)*weight
+		pitch=(.19*draw-.82*release)*weight
+		spread=.31
 	elif state==3:
 		shield=1.33
 		spread=.28
 		crouch+=.097
 	elif state in [4,5]:
 		crouch+=.167
-		pitch=-.82
+		pitch=-.92 if state==5 else -.51
+		roll+=.46*sin(PI*f/18.) if state==4 else 0.
 		raise_arm=-.7
 		shield=-.12
 	elif state==6:
-		pitch+=.61*(1.-f/13.)
+		pitch+=.73*(1.-smoothstep(0.,13.,f))
 		roll=.2
 	elif state==7:
 		pitch=-.94
 		crouch+=.22
-	if air:
-		crouch=.124
-		roll+=.17*sin(air*.13)
+	if airborne and not air:compression=.185 if delta.y<-.14 else .087
+	airborne=air>0
+	compression=move_toward(compression,0.,.019)
+	crouch+=compression
+	var tuck=smoothstep(2.,11.,float(air))*(1.-smoothstep(.035,.216,-delta.y))
+	if air and state!=12:
+		crouch=.041+.089*tuck
+		roll+=clampf(local.x*2.5,-.49,.49)
 		if not state:
-			raise_arm=1.46
-			spread=.95
-			pitch=-.34
+			raise_arm=.57+1.29*tuck
+			shield=-.21+.83*tuck
+			spread=.91
+			pitch=-.17-lean-.29*tuck
+			twist+=.41*tuck
+			if not enemy and DuelCore.io(40)==2:
+				twist+=TAU*smoothstep(0.,19.,float(air))
 	torso.position.y=.96-crouch
 	torso.rotation=Vector3(pitch,twist,roll)
-	head.rotation=Vector3(-pitch*.55,-twist*.68,0)
-	cloak.rotation.x=-.18-.064*sin(time*.15)-minf(.84,delta.length()*3.8)-.35*abs(pitch)
+	head.rotation=Vector3(-pitch*.55,-twist*.68 if abs(twist)<2.4 else 0.,0)
+	var desired=-.13-.043*sin(time*.15)-minf(.89,delta.length()*3.65)-.17*abs(pitch)
+	follow=(follow+(desired-mantle_pitch)*.29)*.65
+	mantle_pitch+=follow
+	cloak.rotation.x=mantle_pitch
 	cloak.rotation.z=.08*sin(time*.12)
 	for j in 2:
 		var s=j*2-1
 		thighs[j].position.y=.928-crouch
-		if air or state==9:
-			var bend=1.27+.36*s if air else .15
-			thighs[j].rotation=Vector3(bend*.51+s*.81 if air else 0.,0.,s*.155+roll)
+		if state==8 and j==1 and kick>.01:
+			thighs[j].rotation=Vector3(1.69*kick+.57*snap,0.,.12)
+			shins[j].rotation.x=-1.86*kick+1.73*snap
+			boots[j].rotation.x=-.59*kick
+			planted[j]=false
+		elif air or state==9:
+			var bend=.68+1.18*tuck+.29*s if air else .15
+			thighs[j].rotation=Vector3(bend*.48+s*(.36+.69*tuck) if air else 0.,0.,s*.155+roll)
 			shins[j].rotation.x=-bend
 			boots[j].rotation.x=-.27
 			planted[j]=false
@@ -378,7 +458,7 @@ func animate(pos,target,state,f,time,air,chain):
 			var goal=stance.lerp(Vector3(.178*s,.094,.03*s)+plane*reach+Vector3.UP*.192*sin(PI*lift),stride_weight)
 			if moving and phase<.33:
 				if not planted[j]:
-					anchors[j]=to_global(Vector3(.178*s,.094,.03*s)+plane*(.297-1.8*phase))
+					anchors[j]=to_global(Vector3(.178*s,.094,.03*s)+plane*(.297-2.05*phase))
 				goal=to_local(anchors[j])
 				planted[j]=true
 			else:
@@ -412,6 +492,11 @@ func animate(pos,target,state,f,time,air,chain):
 		var reach=u*cos(a)+tangent*sin(a)
 		arms[0].quaternion=Quaternion(Vector3.DOWN,(torso.global_basis.inverse()*reach).normalized())
 		elbows[0].quaternion=Quaternion(Vector3.DOWN,(arms[0].global_basis.inverse()*(goal-elbows[0].global_position)).normalized())
+	if blend>0.:
+		blend=maxf(0.,blend-.29)
+		for k in parts_to_blend.size():
+			var part=parts_to_blend[k]
+			part.quaternion=part.quaternion.slerp(previous[k],blend*blend)
 	if state==9:
 		position.y+=.159
 		rotate_object_local(Vector3.RIGHT,1.55)

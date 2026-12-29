@@ -1,9 +1,11 @@
 extends Camera3D
 var facing=Vector3.FORWARD
+var dip=0.
+var orbit=0.
 var boom=4.0
 var focus=Vector3.ZERO
 
-func frame(pos,snap,charging,execution,shake):
+func frame(pos,snap,charging,shake):
 	var flat=pos[1]-pos[0]
 	flat.y=0.
 	var dir=flat.normalized()
@@ -17,10 +19,10 @@ func frame(pos,snap,charging,execution,shake):
 	fov=desired if snap else lerpf(fov,desired,.29)
 	var yaw=lerpf(1.16,.54,smoothstep(1.,4.,d))
 	var rise=.89+.141*d
-	if execution>0:
-		yaw+=.89*sin(PI*execution)
-		rise-=.88*sin(PI*execution)
-	position=focus-facing.rotated(Vector3.UP,-yaw)*boom+Vector3.UP*rise
+	if snap:dip=0.
+	rise-=dip
+	dip*=.73
+	position=focus-facing.rotated(Vector3.UP,-yaw+orbit)*boom+Vector3.UP*rise
 	look_at(focus)
 	h_offset=shake
 	# Back off to contain both body envelopes, including jumps.

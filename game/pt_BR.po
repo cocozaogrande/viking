@@ -147,3 +147,15 @@ msgstr "%d GOLPES"
 
 msgid "AMMO"
 msgstr "Lanças × %d"
+
+msgid "LAYOUT"
+msgstr "Controles"
+
+msgid "SWAP"
+msgstr "Toque em dois botões para trocar suas posições."
+
+msgid "ALPHA"
+msgstr "Opacidade   %d%%"
+
+msgid "DONE"
+msgstr "Salvar e voltar"

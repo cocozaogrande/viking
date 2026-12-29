@@ -273,3 +273,32 @@ func _process(_delta):
 	if narrow!=portrait:
 		narrow=portrait
 		sky.set_shader_parameter("focus_bias",3. if narrow else .65)
+
+var clouds=[null,null]
+func dust(i,p):
+	if p.y>.12:return
+	if not clouds[i]:
+		var burst=CPUParticles3D.new()
+		burst.emitting=false
+		burst.one_shot=true
+		burst.explosiveness=.96
+		burst.amount=21
+		burst.lifetime=.42
+		burst.direction=Vector3.UP
+		burst.spread=72
+		burst.initial_velocity_min=.61
+		burst.initial_velocity_max=2.15
+		burst.scale_amount_min=.27
+		burst.scale_amount_max=1.
+		burst.mesh=BoxMesh.new()
+		burst.mesh.size=Vector3(.021,.027,.024)
+		var m=StandardMaterial3D.new()
+		m.albedo_color=Color("684939")
+		m.roughness=.94
+		burst.mesh.material=m
+		burst.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(burst)
+		clouds[i]=burst
+	clouds[i].position=p+Vector3.UP*.039
+	clouds[i].gravity=Vector3(wind.speed*2.,-8.,wind.speed*.65)
+	clouds[i].restart()

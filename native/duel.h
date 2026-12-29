@@ -14,6 +14,7 @@ inline double floor_at(double x,double z) {
 }
 struct Fighter {
  double y=0,vy=0,vx=0,vz=0;
+ double pushX=0,pushZ=0;
  int jumps=0,redirect=0,ammo=3,air=0,chain=0,instinct=3,recharge=0,punish=0,guard=100;
  bool grounded()const{return !air;}
  void gravity(){
@@ -84,6 +85,10 @@ struct Match {
   Fighter &a=f[i],&b=f[1-i];
   ++a.frame;
   a.gravity();
+  if(a.pushX||a.pushZ){
+   a.move(a.pushX,a.pushZ);a.pushX*=.79;a.pushZ*=.79;
+   if(a.pushX*a.pushX+a.pushZ*a.pushZ<.000035)a.pushX=a.pushZ=0.;
+  }
   if(a.instinct<3&&++a.recharge>=600){++a.instinct;a.recharge=0;}
   if(a.punish)--a.punish;
   if(a.action==Step&&a.punish&&(keys&(Cut|Chop)))a.enter(Idle);
@@ -110,7 +115,7 @@ struct Match {
     if(a.frame==9&&d<1.84&&b.y-a.y<1.15&&b.action!=Step){
      bool shield=b.action==Guard;
      b.hp=b.hp>14?b.hp-14:0;b.enter(!b.hp?Dead:shield?Broken:Hurt);
-     b.move(x*.67,z*.67);signal=9;source=i;stop=5;
+     b.pushX=x*.164;b.pushZ=z*.164;signal=9;source=i;stop=5;
     }
     if(a.frame>=24)a.enter(Idle);
    }else{
@@ -147,7 +152,7 @@ struct Match {
   double d=distance()+1e-8,dx=(b.x-a.x)/d,dz=(b.z-a.z)/d;
   int side=!!(keys&Right)-!!(keys&Left);
   int dir=!!(keys&Forward)-!!(keys&Back);
-  if((keys&Jump)&&(a.grounded()||(!i&&a.jumps==1&&a.air>=5))&&(a.action==Idle||a.action==Charge||a.action==Guard)){
+  if((keys&Jump)&&(a.grounded()||(!i&&((a.jumps==1&&a.air>=5)||(!a.jumps&&a.air<=6))))&&(a.action==Idle||a.action==Charge||a.action==Guard)){
    double speed=(side&&dir)?.115:.163;
    ++a.jumps;
    a.vx=(dx*dir-dz*side)*speed;a.vz=(dz*dir+dx*side)*speed;
@@ -230,6 +235,10 @@ struct Match {
   }else{
    int damage=m.damage*(110-10*(a.chain?a.chain:1))/100;
    if(a.air&&a.vy<0)damage+=4;
+   if(a.chain==5||heavy){
+    double force=(a.chain==5?.249:.105)/(distance()+1e-8);
+    b.pushX=(b.x-a.x)*force;b.pushZ=(b.z-a.z)*force;
+   }
    if(!i||!invulnerable){b.hp-=damage;}
    b.posture+=m.pressure/2;a.gain(heavy?30:20);b.gain(10);
    if(b.hp<=0){b.hp=0;b.enter(Dead);}

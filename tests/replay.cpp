@@ -16,7 +16,7 @@ static uint64_t digest(const Match &m,uint64_t h){
   add(p.hp);add(p.stamina);add(p.posture);add(p.fury);add(p.guard);
   add(p.frame);add(p.action);add(p.air);add(p.chain);add(p.lastGuard);
   add(p.instinct);add(p.recharge);add(p.punish);add(p.rest);add(p.side);
-  add(p.ammo);add(p.jumps);add(p.redirect);add(p.spent);add(p.parry);
+  add(p.pushX);add(p.pushZ);add(p.ammo);add(p.jumps);add(p.redirect);add(p.spent);add(p.parry);
  }
  add(m.invulnerable);add(m.tick);add(m.stop);add(m.signal);add(m.buffer);add(m.life);
  add(m.plan);add(m.next);add(m.source);add(m.seed);

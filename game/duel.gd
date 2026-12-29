@@ -76,6 +76,7 @@ func reset():
 
 func toggle():
 	if mode in [0,3]:
+		if not stage.wind.audio:stage.wind.start_air()
 		reset()
 		mode=1
 	else:
@@ -323,6 +324,7 @@ func draw_scene_ui():
 		label(tr("BARS"),640,703,16,gold,1,1260)
 
 func shutdown():
+	if stage.wind.audio:stage.wind.audio.stop()
 	set_physics_process(false)
 	set_process_input(false)
 	for channel in sounds.values():

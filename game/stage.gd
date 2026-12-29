@@ -4,7 +4,7 @@ var actors=[]
 var shadows=[]
 var trails=[[],[]]
 var ribbons=[]
-var fires=[]
+var wind=preload("res://wind.gd").new()
 var mats={}
 var particles=[]
 var shore
@@ -106,9 +106,6 @@ func build():
 		shore.fire_nodes.append(p)
 		shape(self,p,.079,1.82,"372331")
 		shape(self,p+Vector3.UP*.849,.125,.34,"1e1b23",1.7)
-		for k in 6:
-			var flame=shape(self,p+Vector3(randf_range(-.112,.112),1.18,randf_range(-.099,.099)),.088,.49,"ffab40" if k%2 else "ffe79c",0.,6)
-			fires.append(flame)
 	for i in 2:
 		var actor=preload("res://warrior.gd").new()
 		add_child(actor)
@@ -130,6 +127,7 @@ func build():
 		var spark=shape(self,Vector3.ZERO,.015,.19,"ffe79c" if i%2 else "ffab40",0.,4)
 		spark.visible=false
 		particles.append(spark)
+	wind.build(self)
 
 func pose(i,pos,target,state,frame,time,air,chain):
 	var actor=actors[i]
@@ -161,10 +159,7 @@ func pose(i,pos,target,state,frame,time,air,chain):
 				ribbon.surface_add_vertex(history[j][0].lerp(history[j][1],.37))
 			ribbon.surface_end()
 	else:history.clear()
-	if not i:
-		for k in fires.size():
-			fires[k].scale.y=.91+.37*sin(time*.31+k*35)
-			fires[k].rotation.z=.3*cos(time*.14+k)
+	if i:wind.step(time)
 
 func overcast(enabled):
 	cloudy=enabled

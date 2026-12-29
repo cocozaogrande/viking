@@ -65,6 +65,7 @@ func sculpt(p,c,rows,segments=12,origin=Vector3.ZERO,rot=Vector3.ZERO):
 			for j in segments:
 				var k=(j+1)%segments
 				for point in [last[j],ring[j],ring[k],last[j],ring[k],last[k]]:
+					if p==cloak:st.set_uv(Vector2(kind,.106*pow(maxf(0.,-point.y),2)))
 					st.add_vertex(point)
 		last=ring
 
@@ -168,6 +169,7 @@ func lock(p,c,a,b,d,w):
 		var l=center-width
 		var r=center+width
 		for point in [left,l,r,left,r,right]:
+			st.set_uv(Vector2(3,.004*t*t if p==head and a.y>.14 else 0.))
 			st.add_vertex(point)
 		left=l
 		right=r

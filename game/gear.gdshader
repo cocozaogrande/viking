@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://inspect.gdshaderinc"
+#include "res://noise.gdshaderinc"
+#include "res://wind.gdshaderinc"
 uniform sampler2D iron_nh : repeat_enable,filter_linear_mipmap;
 uniform sampler2D iron_ar : repeat_enable,filter_linear_mipmap;
 uniform sampler2D weave_nh : repeat_enable,filter_linear_mipmap;
@@ -11,6 +13,7 @@ varying vec3 local;
 varying vec3 axis;
 varying float base;
 void vertex(){
+ if(UV.y>0.){vec2 w=breeze(MODEL_MATRIX[3].xz);VERTEX.x+=UV.y*w.x*(.68+.27*sin(VERTEX.x*16.+wind_clock*4.));VERTEX.z+=UV.y*(.76+.16*cos(wind_clock*6.))*length(w);}
  local=VERTEX;
  axis=NORMAL;
  base=(MODEL_MATRIX*vec4(VERTEX,1.)).y;

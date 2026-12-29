@@ -1,5 +1,9 @@
 # Resume here
 
+Source 6111bfd, GitHub Pages 9e8158c. Four 24 m arenas, four opponent kits, four difficulty levels and the Hrafnvík outdoor town slice. See README controls. The twelve residents reuse the four combat styles. Combat moves to the town square and returns to the previous position. The local hrafn.cfg stores awards, quest, position and camera yaw. Silver is a score for now. No interiors, trading economy or simultaneous crowd fights. Next verify WebGL on real phones, review AI by matchup and tune street collision and distant character transitions. No new Windows package in this update.
+
+## Previous arenas release
+
 Current source 8c91a51. Public site https://cocozaogrande.github.io/viking/ uses the gh-pages branch, deployment 220205a. Public hosting has no scheduled expiration. Publish future web exports there. The Vercel CLI had no signed-in session.
 
 The gallery, loading, touch editor, HUD, pause and result screens share the new palette and crest. The existing fjord and three additional arenas share 8 m combat bounds with distinct 2 to 4 platform configurations read from native/duel.h. Velas Negras uses a wet deck and rain, Bosque do Sol has tree trunks, leaf litter and falling leaves, and Passo de Gelo has snow cover, basalt and snowfall. The horizon including the distant vessel is painted, not physical. Props beyond the playable boundary have no collision. Existing wind and water audio remains shared. tests/screens.gd requires a real render target and a writable absolute output directory after --. It switches all four arenas, checks spear damage, and captures the gallery, overlays and a loss. See docs/evidence/arenas. No hardware FPS claim.

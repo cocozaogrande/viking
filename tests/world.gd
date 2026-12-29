@@ -40,12 +40,24 @@ func run():
 	assert(t.pos.z<=50)
 	for i in t.places.size():
 		assert(t.clear_at(t.places[i]),str(i))
+	for i in [1,2,3]:
+		t.target=i
+		t.finish(true)
+	t.pos=Vector3(0,0,5.3)
+	t.step(16)
+	assert(t.paid and t.silver==90)
+	t.step(16)
+	t.step(16)
+	assert(t.silver==90)
 	game.home_menu()
 	game.choice=3
 	game.rival=3
 	await game.launch()
 	assert(game.arena==3 and game.stage.actors[1].rival==3)
 	await snap("Ketil")
+	game.home_menu()
+	await game.launch(true)
+	assert(game.town.paid and game.town.tally()==4 and game.town.silver==90)
 	print("PASS town, talk, spar, first reward, return, harbor, boundary, arena")
 	DirAccess.remove_absolute(game.town_file)
 	game.shutdown()

@@ -64,3 +64,18 @@ Same Debian software renderer, 800×450, seven views and 84 frame intervals per 
 - ZIP Windows 66,413,618 → 66,424,324 bytes. Web 39,856,005 → 39,866,196 bytes. Uncompressed web export includes 44,078,870 bytes of engine side module, 1,508,095 bytes of main WebAssembly, 14,089 bytes of native gameplay, 28,516,516 bytes of packed resources and 2,859,484 bytes of JS loader. A Chromium screenshot of the public menu was obtained after 32.4 seconds including a deliberate 20 second delay and concurrent jobs. This is not a boot benchmark.
 - WebGL and Wine ran through software rendering. No temperature trend, on-device input latency, sustained mobile frame floor or 1080p hardware claim. See NORSE.md for gaps.
 
+
+## Hrafnvík
+
+Native OpenGL, Mesa llvmpipe CPU renderer, 1024×576. Use godot --path game --resolution 1024x576 --audio-driver Dummy --script ../tests/world.gd in a graphical session. Tests include simulated victory callbacks to check rewards independently of fighting ability.
+
+| Scene | Before draws / primitives | After draws / primitives | Decision |
+| --- | --- | --- | --- |
+| Menu | 236 / 241966 | 54 / 656 | Hide underlying arena while covered |
+| Town spawn | 409 / 326267 | 242 / 203953 | Share mesh resources, cull distant residents behind buildings, use contact shadows on residents. Final count includes name labels |
+| Quay | 154 / 122975 | 123 / 96503 | Same changes. NPCs lose directional shadows during exploration |
+| Town duel | 219 / 182342 | 219 / 182342 | Keep full fighter shadows |
+
+Single 800×450 duel sample with tests/meter.gd, previous release to current. First draw 3456 to 2325 ms, 45 ticks including startup and teardown 9.89 to 8.88 s, peak RSS 506256 to 522220 KiB. Per-frame geometry increased from 235002 to 238726 primitives. Browser pack 29243552 to 29271132 bytes. These measurements cannot establish physical-device FPS or thermal behavior.
+
+The 10000 mirrored controller trials yielded 5806 Eirik wins and 4194 Torvald wins. A different randomized input stress test heavily favored Torvald at 7924 wins with zero timeouts or invariant errors. Against repeating light attacks and rush, bots won 26, 268, 346 and 354 of 400 trials per tier. These policies do not model human players. Replay hashes matched at 30/60/240 Hz. Static framing passed 500/500 and terrain checks covered 723600 steps.

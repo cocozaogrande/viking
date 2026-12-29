@@ -19,3 +19,7 @@ Keep the Compatibility renderer to ship the same scene on WebGL 2 and Windows. R
 ## Nordic duel revision
 
 Latest explicit movement and combat requests supersede earlier grounded-only and execution requirements for this preview. A held jump reaches 2.5 m and a second press redirects in the air. Retain an eight-frame action buffer. Increase both health pools to 180. Replace the execution command with a front kick and add grab and three spears. Match tuning after the health change used mirrored controllers. Increasing sword light/heavy damage from 10/22 to 13/26 brought Eirik from 2,217 wins in 10,000 to 4,770 in 10,000 after the impulse changes. The simple stress driver remains weak against the axe and does not use the new arsenal.
+
+## Hrafnvík slice
+
+Use a contiguous outdoor town with a central sparring circle. Reuse the deterministic duel simulation on challenge, keep the exploration position separate, and resume there from the result screen. Store first wins as a bit mask to prevent repeated payouts. New meshes, architecture and dialogue are authored in this repository using the existing licensed surface set. Veteran is the initial tier. Attack selection, timing, defense and style vary by tier and opponent. The newer request for exploration takes priority over the original phase sequence.

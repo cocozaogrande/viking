@@ -1,10 +1,14 @@
 # SKJALDBORG
 
-Playable 3D duel preview, Eirik vs Torvald. Read [session state](docs/STATE.md) before contributing. The project is in P1.
+Playable 3D preview with four opponents, four arenas and Hrafnvík exploration. Read [session state](docs/STATE.md) before contributing. The project is in P1.
 
 ## Play
 
 [Play in a WebGL 2 browser](https://cocozaogrande.github.io/viking/). The site is published from the root of gh-pages. Build with web.sh and Python 3 before updating this branch. Keep the .nojekyll marker with the static export.
+
+Press C to cycle opponents and V to change difficulty. On a controller use LB and RB. Click the left or right side of either selector to step backward or forward. Veteran is the default.
+
+Use O or controller Y to enter Hrafnvík. Move with WASD, sprint with Shift, jump with Space, turn with arrows or a right mouse drag, talk with E, leave a conversation with Q and challenge with F. On a controller use the sticks, RB, A, X, B and R3. On touch, drag the left stick to its edge to sprint. Drag empty space on the right to turn. Talk to Sigrun, win four distinct fights and return for the prize. Progress is local to the browser or device.
 
 Select an arena by clicking or tapping its card, using arrows or A/D, or pressing the gamepad D-pad. Click Start, press Enter or use the gamepad A button. Pause and select Change arena, press M from pause or results, or use B from these screens to return to the gallery. Switching arenas starts a new duel. Touch checkpoints retain the arena ID.
 

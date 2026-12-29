@@ -21,6 +21,8 @@ func run():
 	d._input(drag)
 	press(d,1,d.button_pos(6))
 	for f in 12:d._physics_process(0.)
+	# Allow the audio server to start queued sounds before switching focus.
+	await create_timer(.09).timeout
 	assert(DuelCore.io(20)>1. and DuelCore.io(0)>.5)
 	press(d,1,d.button_pos(6),false)
 	assert(d.thumb==0 and d.touch.size()==1)
@@ -38,8 +40,8 @@ func run():
 	d.remapping=false
 	d.toggle()
 	d.hud.queue_redraw()
-	for j in 4:await RenderingServer.frame_post_draw
 	if OS.get_cmdline_user_args().size():
+		for j in 4:await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(OS.get_cmdline_user_args()[0])
 	print("PASS simultaneous movement and jump, release, focus loss, checkpoint replay and button swap")
 	d.shutdown()

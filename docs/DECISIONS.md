@@ -15,3 +15,7 @@
 ## Rendering study
 
 Keep the Compatibility renderer to ship the same scene on WebGL 2 and Windows. Retain MSAA only on Ultra after the default trial more than doubled software-rendered median frame time. Preserve every C++ combat rule. Restrict displaced terrain to the shore outside playable positions. Use the existing painted panorama for the horizon and add an overcast command line variation for lighting review. Use an adapted CC0 face and licensed material measurements. Keep the procedural rig marked PLACEHOLDER until an animation and anatomy pass. See RENDERING.md for trials and limits.
+
+## Nordic duel revision
+
+Latest explicit movement and combat requests supersede earlier grounded-only and execution requirements for this preview. A held jump reaches 2.5 m and a second press redirects in the air. Retain an eight-frame action buffer. Increase both health pools to 180. Replace the execution command with a front kick and add grab and three spears. Match tuning after the health change used mirrored controllers. Increasing sword light/heavy damage from 10/22 to 13/26 brought Eirik from 2,217 wins in 10,000 to 4,770 in 10,000 after the impulse changes. The simple stress driver remains weak against the axe and does not use the new arsenal.

@@ -1,0 +1,47 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+jump 0 state 0.0 0.0 health 180.0
+jump 15 state 0.0 0.0 health 180.0
+jump 30 state 0.0 0.0 health 180.0
+jump 45 state 0.0 0.0 health 180.0
+jump 60 state 0.0 0.0 health 180.0
+jump 75 state 0.0 0.0 health 180.0
+kick 0 state 0.0 0.0 health 180.0
+kick 15 state 8.0 0.0 health 180.0
+kick 30 state 8.0 6.0 health 166.0
+kick 45 state 0.0 0.0 health 166.0
+kick 60 state 0.0 0.0 health 166.0
+kick 75 state 0.0 1.0 health 166.0
+grab 0 state 0.0 0.0 health 180.0
+grab 15 state 10.0 0.0 health 180.0
+grab 30 state 10.0 11.0 health 180.0
+grab 45 state 10.0 12.0 health 158.0
+grab 60 state 0.0 6.0 health 158.0
+grab 75 state 0.0 0.0 health 158.0
+spear 0 state 0.0 0.0 health 180.0
+spear 15 state 13.0 0.0 health 180.0
+spear 30 state 13.0 6.0 health 156.0
+spear 45 state 0.0 0.0 health 156.0
+spear 60 state 0.0 0.0 health 156.0
+spear 75 state 0.0 0.0 health 156.0
+combo 0 state 0.0 0.0 health 180.0
+combo 15 state 1.0 0.0 health 180.0
+combo 30 state 1.0 6.0 health 167.0
+combo 45 state 1.0 6.0 health 156.0
+combo 60 state 1.0 6.0 health 146.0
+combo 75 state 1.0 6.0 health 137.0
+guard 0 state 0.0 0.0 health 180.0
+guard 15 state 0.0 0.0 health 180.0
+guard 30 state 3.0 0.0 health 180.0
+guard 45 state 3.0 2.0 health 180.0
+guard 60 state 3.0 2.0 health 180.0
+guard 75 state 3.0 2.0 health 180.0
+step 0 state 0.0 0.0 health 180.0
+step 15 state 4.0 0.0 health 180.0
+step 30 state 5.0 0.0 health 180.0
+step 45 state 2.0 2.0 health 180.0
+step 60 state 2.0 6.0 health 154.0
+step 75 state 2.0 1.0 health 154.0

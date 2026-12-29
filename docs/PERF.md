@@ -44,3 +44,23 @@ Godot 4.7.2, 1280×720 under Xvfb, Mesa llvmpipe. Scripted 30 warmup + 180 measu
 | Performance | 35.328 / 48.490 / 61.113 | 28.23 / 35.76 / 37.28 |
 
 See [test results](evidence/duel2/tests.txt), [High](evidence/duel2/high.txt), [Performance](evidence/duel2/performance.txt) and [Windows under Wine](evidence/duel2/wine.png). The recorded movie is fixed-step offline footage. It cannot validate 60 FPS or input latency. The replay covers 30 simulated minutes per schedule, with no 30-minute real-time acceptance claim.
+
+## Nordic duel d4798cb
+
+Same Debian software renderer, 800×450, seven views and 84 frame intervals per run in tests/bookmarks.gd. See docs/evidence/norse for raw data. FPS percentiles use sample-wise reciprocal frame time. To assess slow frames read p95 ms, not p95 FPS. Memory is peak process RSS from the separate 45-frame tests/meter.gd workload, not VRAM. First draw includes engine startup on an already imported project, not a cold browser download. These are short wall-clock samples including CPU and software rasterization.
+
+| Pass | p50 ms | p95 ms | p99 ms | p50 FPS | p95 FPS | Peak MiB | First draw ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| NorseBase | 97.74 | 123.10 | 148.08 | 10.23 | 20.40 | 531.26 | 2137.00 |
+| Wool2 | 78.17 | 99.53 | 103.33 | 12.79 | 23.30 | 510.99 | 1620.00 |
+| Batch4 | 82.98 | 102.50 | 108.48 | 12.05 | 18.85 | 505.99 | 1530.00 |
+| Solo4 | 93.07 | 107.89 | 117.09 | 10.74 | 19.56 | 530.96 | 2230.00 |
+| SoloLow4 | 34.78 | 45.96 | 57.86 | 28.75 | 46.22 | — | — |
+
+- Wool2 saved 19.6 ms median against the previous costume. The main change was the removal of armor, fur geometry and mantle strips. The resulting silhouette change was requested. Sampled idle primitives fell from 300,360 to 228,912.
+- Batch4 grouped deck boards, bands, columns and torches. Keep for 202 instead of 517 sampled draws and 90 ms earlier first draw in this trial. Median time rose 4.8 ms against Wool2. Instance groups cull less precisely. This trial included a fringe and collar revision. No isolated GPU speedup established.
+- Solo4 includes new mechanics, animation, cloth spring, touch support and landing effects. Final median improved by 4.67 ms relative to baseline. The baseline and final RSS and startup are close. No reliable cold-load improvement. Desktop high and performance runs were repeated apart from export and browser tests.
+- SoloLow4 keeps material maps and restores grading. At 56% internal resolution without sun shadows or parallax, the loss of shadows, fine edges and surface depth is visible. Medium uses 75% and shadows. High enables near relief and full resolution. Ultra adds MSAA and close fire lights. These are manual alternatives. Only High and Performance were profiled again. No isolated on-device GPU measurements.
+- ZIP Windows 66,413,618 → 66,424,324 bytes. Web 39,856,005 → 39,866,196 bytes. Uncompressed web export includes 44,078,870 bytes of engine side module, 1,508,095 bytes of main WebAssembly, 14,089 bytes of native gameplay, 28,516,516 bytes of packed resources and 2,859,484 bytes of JS loader. A Chromium screenshot of the public menu was obtained after 32.4 seconds including a deliberate 20 second delay and concurrent jobs. This is not a boot benchmark.
+- WebGL and Wine ran through software rendering. No temperature trend, on-device input latency, sustained mobile frame floor or 1080p hardware claim. See NORSE.md for gaps.
+

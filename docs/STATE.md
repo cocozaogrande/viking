@@ -1,5 +1,11 @@
 # Resume here
 
+Current playable duel d4798cb. See NORSE.md, PERF.md and evidence/norse. Use the revised README controls. Changes include new clothes and hair, air control, a second leap, five-hit routes, kicks, paired throws, spears, higher HP and removal of executions. WebGL 2 ran on a temporary Vercel deployment using Chromium touch emulation. Windows ran via Wine. The claim URL must remain private and outside Git. A Godot headless touch regression is included in verify.sh. A new session may need to reprovision Godot templates, compilers and virtual display.
+
+P1 is open. Next priorities are a real phone and Windows GPU run, visual and collision review of the paired animations, motion capture acquisition with recorded licensing, matching UI art, better face and hair geometry, and combat balance against a novice. Further gaps are in NORSE.md. The owner wants a fresh Vercel preview at the end of each request and shorter iteration cycles.
+
+## Previous rendering pass
+
 Rendering study e6cba2f on main. Read RENDERING.md for the pipeline, image review, known gaps and measurements. Seven before and after shots, diagnostic sheets, software browser run, Wine screenshot and test output in docs/evidence/film. Full comparison clips and per-layer captures are in the Cloud workspace. Use ./web.sh and ./p0.sh windows with the matching Godot templates, then ./verify.sh. The public preview is temporary. Never commit its private claim URL.
 
 This pass changed the appearance of the existing duel. It did not complete P1. Test 1080p on a real Windows GPU next, profile the material and shadow cost, improve face, hair and cloth motion, and review camera and input latency before the remaining gates.

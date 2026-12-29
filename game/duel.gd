@@ -56,6 +56,7 @@ func play(clip,pitch=1.,db=-3.):
 	player.play()
 
 func _exit_tree():
+	if stage.wind.audio:stage.wind.audio.stop()
 	for player in sounds.values():
 		player.stop()
 

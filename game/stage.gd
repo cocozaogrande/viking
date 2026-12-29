@@ -139,6 +139,7 @@ func build():
 func pose(i,pos,target,state,frame,time,air,chain):
 	var actor=actors[i]
 	actor.animate(pos,target,state,frame,time,air,chain)
+	tracks(i,time)
 	var pad=shadows[i]
 	for j in 3:
 		var center=pos if j==2 else actor.boots[j].global_position-actor.global_basis.z*.044
@@ -206,3 +207,48 @@ func deck_height(p):
 	for spot in [Vector3(-4.8,.68,1.3),Vector3(4.8,.68,1.3),Vector3(0,.86,-5.9),Vector3(0,.52,6)]:
 		if Vector2(p.x-spot.x,p.z-spot.z).length_squared()<2.56:return spot.y
 	return 0.
+
+var marks=[]
+var planted=[false,false,false,false]
+var next_mark=0
+var stamp_time=-1
+func tracks(i,t):
+	if stamp_time>t:
+		for mark in marks:mark[0].hide()
+		planted.fill(false)
+	stamp_time=t
+	if not i:
+		for mark in marks:
+			if not mark[0].visible:continue
+			var fade=1.-smoothstep(220.,420.,t-mark[1])
+			if fade<=0.:mark[0].hide()
+			else:mark[0].material_override.set_shader_parameter("density",fade*.51)
+	var actor=actors[i]
+	for j in 2:
+		var slot=i*2+j
+		var down=actor.planted[j]
+		var step=down and not planted[slot]
+		planted[slot]=down
+		if not step:continue
+		var p=actor.boots[j].global_position-actor.global_basis.z*.048
+		if deck_height(p)>0. or p.y>.21 or Vector2(p.x,p.z).length()>7.88:continue
+		if next_mark>=marks.size():
+			var plane=penumbra(.185,.368,.5)
+			plane.material_override.shader=preload("res://sole.gdshader")
+			plane.material_override.set_shader_parameter("field",shore.NOISE)
+			marks.append([plane,t])
+		var obj=marks[next_mark][0]
+		obj.position=Vector3(p.x,.003+next_mark*.00004,p.z)
+		obj.rotation.y=actor.rotation.y
+		obj.show()
+		marks[next_mark][1]=t
+		next_mark=(next_mark+1)%36
+
+var narrow=false
+func _process(_delta):
+	var cam=get_viewport().get_camera_3d()
+	if not cam:return
+	var portrait=cam.fov<36.
+	if narrow!=portrait:
+		narrow=portrait
+		sky.set_shader_parameter("focus_bias",3. if narrow else .65)

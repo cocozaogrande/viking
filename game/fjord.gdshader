@@ -2,15 +2,16 @@ shader_type sky;
 uniform sampler2D fjord : source_color,repeat_enable,filter_linear_mipmap;
 uniform sampler2D field : repeat_enable,filter_linear_mipmap;
 uniform float cloudiness=.18;
+uniform float focus_bias=.65;
 uniform vec3 sunlight=vec3(.55,.34,-.76);
 void sky(){
  vec3 v=EYEDIR;
  float y=asin(clamp(v.y,-1.,1.));
  vec2 uv=vec2(atan(v.x,-v.z)/6.2831853+.5,.685-y*.96);
  uv.y=clamp(uv.y,.001,.998);
- vec3 scene=texture(fjord,uv).rgb;
+ vec3 scene=textureLod(fjord,uv,AT_CUBEMAP_PASS?0.:focus_bias).rgb;
  float seam=smoothstep(.0,.016,min(uv.x,1.-uv.x));
- scene=mix(texture(fjord,vec2(.008,uv.y)).rgb,scene,seam);
+ scene=mix(textureLod(fjord,vec2(.008,uv.y),AT_CUBEMAP_PASS?0.:focus_bias).rgb,scene,seam);
  float d=clamp(dot(v,sunlight),0.,1.);
  vec3 haze=mix(vec3(.55,.59,.65),vec3(.91,.69,.465),pow(d,6.)*(1.-cloudiness));
  float high=smoothstep(.23,.63,v.y);

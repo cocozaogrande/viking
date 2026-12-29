@@ -122,13 +122,13 @@ func build(id):
 	for j in 6:
 		var collar=.455+j*.021
 		sculpt(torso,"43302c" if id else "363238",[[collar-.018,.232-.02*j,.159-.01*j],[collar+.014,.245-.02*j,.17-.01*j],[collar+.034,.182-.017*j,.119-.006*j]],27)
-	for j in 510:
+	for j in 1080:
 		var a=fuzz.randf()*TAU
 		var r=fuzz.randf()
 		var at=Vector3(sin(a)*(.224-r*.094),.474+r*.107+.018*cos(a),cos(a)*(.164-r*.044))
 		var end=at+Vector3(sin(a)*fuzz.randf_range(.05,.129),fuzz.randf_range(-.129,-.054),cos(a)*fuzz.randf_range(.042,.09))
 		var fur=Color("47332c" if id else "514940").lerp(Color("87674d" if id else "b3a48f"),fuzz.randf())
-		lock(torso,fur.to_html(false),at,(at+end)*.5+Vector3(.013,.046,.0),end,fuzz.randf_range(.005,.014))
+		lock(torso,fur.to_html(false),at,(at+end)*.5+Vector3(.013,.046,.0),end,fuzz.randf_range(.002,.007))
 	face()
 	for s in [-1,1]:
 		limbs(s)
@@ -182,17 +182,17 @@ func face():
 	fleece.seed=2873+enemy
 	# Grow tapered locks from the brow towards the nape.
 	# Sweep many slim staggered strands back from a receding hairline.
-	for j in 176:
+	for j in 365:
 		var a=fleece.randf()*TAU
 		var x=sin(a)
 		var z=cos(a)
 		var base=.147-.052*z-.019*abs(x)+fleece.randf_range(-.011,.011)
 		var extent=1.-.17*maxf(0.,-z)
 		var start=Vector3(.09*x,base,.12*z*extent+.002)
-		var middle=Vector3(.15*x,.282+.025*(-z)+.021*sin(j*.73),z*.16*extent+.002)
-		var end=Vector3(.022*x,.258+fleece.randf_range(-.015,.014),.066+z*.018)
-		var shade=Color(hair).lightened(fleece.randf_range(.002,.107)).to_html(false)
-		lock(head,shade,start,middle,end,.008+fleece.randf()*.006)
+		var middle=Vector3(.127*x,.266+.025*(-z)+.021*sin(j*.73),z*.16*extent+.002)
+		var end=Vector3(.039*x,.267+fleece.randf_range(-.015,.014),.066+z*.018)
+		var shade=Color(hair).lightened(fleece.randf_range(.002,.151)).to_html(false)
+		lock(head,shade,start,middle,end,.003+fleece.randf()*.005)
 	oval(head,hair,Vector3(0,.197,.022),Vector3(.101,.086,.126))
 	# Stubble follows the actual chin mesh. Sparse strands break the outline.
 	var verts=skin.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
@@ -201,18 +201,18 @@ func face():
 		if abs(v.x)<.033 and v.y>.026 and v.y<.077:continue
 		if v.y>.075 and abs(v.x)<.064:continue
 		for j in 2:
-			var length=fleece.randf_range(.037,.077) if enemy else fleece.randf_range(.012,.029)
+			var length=fleece.randf_range(.037,.077) if enemy else fleece.randf_range(.013,.033)
 			var root=v+Vector3(fleece.randf_range(-.004,.004),fleece.randf_range(-.005,.004),-.001)
 			var end=root+Vector3(-v.x*.19+fleece.randf_range(-.004,.004),-length,-.005)
 			var color=Color(hair).lightened(fleece.randf_range(.0,.095))
-			lock(head,color.to_html(false),root,root+Vector3(v.x*.071,-length*.4,-.009),end,.0027)
+			lock(head,color.to_html(false),root,root+Vector3(v.x*.071,-length*.4,-.009),end,.0021)
 	for s in [-1,1]:
-		var pos=Vector3(.0363*s,.128,-.0848)
-		oval(head,"9d9286",pos,Vector3(.0175,.017,.0183))
-		oval(head,"48636a",pos+Vector3(0,0,-.0178),Vector3(.0073,.0074,.0016))
+		var pos=Vector3(.0363*s,.129,-.0848)
+		oval(head,"9d9286",pos,Vector3(.0175,.015,.0183))
+		oval(head,"48636a",pos+Vector3(0,0,-.0178),Vector3(.0067,.0069,.0016))
 		oval(head,"1d1820",pos+Vector3(0,0,-.0191),Vector3(.0036,.004,.001))
 		oval(head,EDGE,pos+Vector3(.002,.002,-.0202),Vector3.ONE*.00097)
-		lock(head,hair,Vector3(.011*s,.139,-.12),Vector3(.045*s,.155,-.116),Vector3(.068*s,.138,-.089),.004)
+		lock(head,hair,Vector3(.011*s,.136,-.12),Vector3(.045*s,.151,-.116),Vector3(.068*s,.138,-.089),.0035)
 		lock(head,hair,Vector3(.001*s,.073,-.122),Vector3(.022*s,.068,-.128),Vector3(.039*s,.039,-.097),.005)
 		for j in 9:
 			lock(head,hair,Vector3(.094*s,.19,-.054),Vector3(.084*s,.116,-.062+j*.003),Vector3(.072*s,.064,-.033-j*.002),.007)

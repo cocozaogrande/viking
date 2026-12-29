@@ -4,7 +4,7 @@ const STEEL="657381"
 const EDGE="d9e1df"
 const DARK="161826"
 const LEATHER="4b2922"
-const GOLD="dc9a44"
+const GOLD="aa875a"
 const SKIN="e1a078"
 var hair
 var cloth
@@ -84,51 +84,49 @@ func oval(p,c,center,scale3,rot=Vector3.ZERO):
 
 func build(id):
 	enemy=id
-	cloth="852232" if id else "16344e"
-	trim="ed5540" if id else "32c5d4"
-	hair="81381e" if id else "26202a"
+	cloth="783a29" if id else "34534e"
+	trim="b07746" if id else "9e895a"
+	hair="863e24" if id else "ad793e"
 	torso=bone(self,Vector3(0,.96,0))
 	head=bone(torso,Vector3(0,.568,0))
 	cloak=bone(torso,Vector3(0,.464,.118))
 	sculpt(torso,cloth,[[-.23,.255,.18],[-.16,.244,.164],[0,.177,.123],[.14,.163,.124],[.32,.224,.154],[.445,.264,.133],[.506,.167,.104],[.53,.09,.084]],18)
-	for row in 7:
-		var y=.113+row*.045
-		var w=.172+row*.008
-		sculpt(torso,STEEL if row%2 else "414052",[[y,w+.01,.15],[y+.052,w,.136]],18)
+	# Woven tunic, loose gathers at the belt.
+	for j in 3:
+		var y=.109+j*.026
+		sculpt(torso,cloth,[[y,.183,.138],[y+.021,.196,.146],[y+.037,.172,.125]],18)
 	for j in 3:
 		var y=.018+j*.035
 		sculpt(torso,LEATHER if j!=1 else "301f24",[[y,.196,.151],[y+.038,.191,.151]],18)
 	rod(torso,GOLD,Vector3(0,.07,-.145),Vector3(0,.07,-.17),.052)
 	rod(torso,DARK,Vector3(0,.07,-.168),Vector3(0,.07,-.178),.035)
-	for s in [-1,1]:
-		rod(torso,LEATHER,Vector3(.18*s,.453,-.101),Vector3(-.119*s,.113,-.136),.034,.029,6)
-		rod(torso,GOLD,Vector3(.146*s,.406,-.158),Vector3(.146*s,.406,-.181),.038)
-		for n in 4:
-			rod(torso,GOLD,Vector3(.18*s,.14+n*.054,-.064),Vector3(.18*s,.14+n*.054,-.082),.011)
-	sculpt(torso,GOLD,[[-.216,.255,.181],[-.202,.254,.18]],18)
-	# Split mantle with contrasting welts and central spear motif.
-	for j in 13:
-		var x=(j-6)*.044
-		var bottom=-.74+.21*abs(x)+.061*sin(3.5*j)
-		sculpt(cloak,trim if j in [0,12] else cloth,[[bottom,.032,.019,x*1.26,.174],[bottom+.1,.037,.029,x*1.19,.166],[-.37,.03,.03,x,.1],[-.12,.039,.031,x,.041],[.035,.035,.036,x*.85,0]],7)
-	for s in [-1,1]:
-		for j in 3:
-			var y=-.19-.09*j
-			rod(cloak,GOLD,Vector3(0,y-.138,.123+.022*j),Vector3(s*(.112-j*.018),y,.098+.022*j),.012,.002)
-	rod(cloak,GOLD,Vector3(0,-.117,.091),Vector3(0,-.66,.193),.013,.001)
-	rod(torso,SKIN,Vector3(0,.448,0),Vector3(0,.591,0),.069,.059)
-	var fuzz=RandomNumberGenerator.new()
-	fuzz.seed=3868
-	for j in 6:
-		var collar=.455+j*.021
-		sculpt(torso,"43302c" if id else "363238",[[collar-.018,.232-.02*j,.159-.01*j],[collar+.014,.245-.02*j,.17-.01*j],[collar+.034,.182-.017*j,.119-.006*j]],27)
-	for j in 1080:
-		var a=fuzz.randf()*TAU
-		var r=fuzz.randf()
-		var at=Vector3(sin(a)*(.224-r*.094),.474+r*.107+.018*cos(a),cos(a)*(.164-r*.044))
-		var end=at+Vector3(sin(a)*fuzz.randf_range(.05,.129),fuzz.randf_range(-.129,-.054),cos(a)*fuzz.randf_range(.042,.09))
-		var fur=Color("47332c" if id else "514940").lerp(Color("87674d" if id else "b3a48f"),fuzz.randf())
-		lock(torso,fur.to_html(false),at,(at+end)*.5+Vector3(.013,.046,.0),end,fuzz.randf_range(.002,.007))
+	rod(torso,LEATHER,Vector3(.186,.452,-.106),Vector3(-.119,.097,-.148),.023,.022,7)
+	sculpt(torso,trim,[[-.212,.256,.181],[-.202,.256,.181]],18)
+	# A continuous wind-weighted wool mantle with an irregular hem.
+	var mantle=parts[cloak]
+	var rows=[]
+	for j in 9:
+		var t=j/8.
+		var strip=[]
+		for k in 29:
+			var u=(k-14)/14.
+			strip.append(Vector3(u*(.231+.089*t),.018-t*(.67-.099*u*u+.019*cos(14.*u)),.057+t*.134+.024*sin(u*16.+t*.84)-.059*u*u))
+		if rows:
+			for k in 28:
+				mantle.set_color(Color(trim if j==8 else cloth).darkened(.14))
+				for v in [rows[k],strip[k],strip[k+1],rows[k],strip[k+1],rows[k+1]]:
+					mantle.set_uv(Vector2(0,.126*pow(maxf(0.,-v.y),2)))
+					mantle.add_vertex(v)
+		rows=strip
+	rod(torso,SKIN,Vector3(0,.448,0),Vector3(0,.59,0),.073,.063)
+	# Folded hood and cloak pin.
+	sculpt(torso,cloth,[[.437,.161,.144,0,-.024],[.517,.151,.148,0,-.023],[.557,.101,.109,0,-.021]],28,Vector3.ZERO,Vector3(-.09,0,-.12))
+	for j in 4:
+		var y=.409+j*.039
+		var r=.291-j*.042
+		sculpt(torso,cloth,[[y,r,.179-j*.012,0,.029],[y+.034,r+.011,.195-j*.015,0,.022],[y+.077,r-.041,.163-j*.015,0,.024]],26,Vector3.ZERO,Vector3(.17,0,.071*(j-1)))
+	rod(torso,GOLD,Vector3(.153,.436,-.132),Vector3(.153,.436,-.165),.036)
+	rod(torso,LEATHER,Vector3(.153,.436,-.165),Vector3(.153,.436,-.169),.023)
 	face()
 	for s in [-1,1]:
 		limbs(s)
@@ -182,21 +180,31 @@ func face():
 	fleece.seed=2873+enemy
 	# Grow tapered locks from the brow towards the nape.
 	# Sweep many slim staggered strands back from a receding hairline.
-	for j in 365:
+	for j in 165:
 		var a=fleece.randf()*TAU
 		var x=sin(a)
 		var z=cos(a)
-		var base=.147-.052*z-.019*abs(x)+fleece.randf_range(-.011,.011)
+		var base=.125-.063*z-.019*abs(x)+fleece.randf_range(-.011,.011)
 		var extent=1.-.17*maxf(0.,-z)
 		var start=Vector3(.09*x,base,.12*z*extent+.002)
 		var middle=Vector3(.127*x,.266+.025*(-z)+.021*sin(j*.73),z*.16*extent+.002)
 		var end=Vector3(.039*x,.267+fleece.randf_range(-.015,.014),.066+z*.018)
 		var shade=Color(hair).lightened(fleece.randf_range(.002,.151)).to_html(false)
-		lock(head,shade,start,middle,end,.003+fleece.randf()*.005)
+		lock(head,shade,start,middle,end,.006+fleece.randf()*.006)
 	oval(head,hair,Vector3(0,.197,.022),Vector3(.101,.086,.126))
 	# Stubble follows the actual chin mesh. Sparse strands break the outline.
 	var verts=skin.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	if not enemy:
+		# Asymmetrical swept fringe, clear of the eye line.
+		for j in 105:
+			var u=fleece.randf_range(-1.,1.)
+			var a=Vector3(u*.069,.238,-.063)
+			var b=Vector3(u*.114+.017,.269+fleece.randf_range(-.014,.024),-.149)
+			var end=Vector3(.107*u-.026,.172+.031*cos(6.*u)-.056*abs(u)+fleece.randf_range(-.014,.024),-.121+.048*u*u)
+			var tint=Color(hair).lerp(Color("f2c47c"),fleece.randf())
+			lock(head,tint.to_html(false),a,b,end,.002+fleece.randf()*.004)
 	for v in verts:
+		if not enemy:break
 		if v.y<.002 or v.y>.08+abs(v.x)*.35 or v.z>-.041:continue
 		if abs(v.x)<.033 and v.y>.026 and v.y<.077:continue
 		if v.y>.075 and abs(v.x)<.064:continue
@@ -212,17 +220,17 @@ func face():
 		oval(head,"48636a",pos+Vector3(0,0,-.0178),Vector3(.0067,.0069,.0016))
 		oval(head,"1d1820",pos+Vector3(0,0,-.0191),Vector3(.0036,.004,.001))
 		oval(head,EDGE,pos+Vector3(.002,.002,-.0202),Vector3.ONE*.00097)
-		lock(head,hair,Vector3(.011*s,.136,-.12),Vector3(.045*s,.151,-.116),Vector3(.068*s,.138,-.089),.0035)
-		lock(head,hair,Vector3(.001*s,.073,-.122),Vector3(.022*s,.068,-.128),Vector3(.039*s,.039,-.097),.005)
+		lock(head,"563621",Vector3(.011*s,.136,-.12),Vector3(.045*s,.151,-.116),Vector3(.068*s,.138,-.089),.0035)
+		if enemy:lock(head,hair,Vector3(.001*s,.073,-.122),Vector3(.022*s,.068,-.128),Vector3(.039*s,.039,-.097),.005)
 		for j in 9:
 			lock(head,hair,Vector3(.094*s,.19,-.054),Vector3(.084*s,.116,-.062+j*.003),Vector3(.072*s,.064,-.033-j*.002),.007)
 	if enemy:
 		oval(head,hair,Vector3(0,.31,.061),Vector3(.062,.072,.067))
 		rod(head,GOLD,Vector3(0,.255,.046),Vector3(0,.283,.054),.047)
 	else:
-		for k in 10:
+		for k in 6:
 			oval(head,hair,Vector3(.014*(1 if k%2 else -1),.216-k*.047,.139+k*.009),Vector3(.036,.045,.033))
-		rod(head,GOLD,Vector3(0,-.23,.229),Vector3(0,-.183,.219),.038)
+		rod(head,GOLD,Vector3(0,-.048,.211),Vector3(0,-.012,.195),.038)
 
 func limbs(s):
 	var thigh=bone(self,Vector3(.119*s,.928,0))
@@ -231,11 +239,10 @@ func limbs(s):
 	shins.append(shin)
 	sculpt(thigh,"272635",[[-.46,.073,.075],[-.379,.082,.093],[-.22,.104,.121],[-.092,.114,.129],[.02,.086,.08]])
 	sculpt(shin,LEATHER,[[-.45,.056,.071],[-.32,.069,.079],[-.16,.094,.11],[-.025,.074,.084],[.028,.057,.065]])
-	oval(shin,STEEL,Vector3(0,-.02,-.064),Vector3(.084,.097,.042))
 	for j in 6:
 		var y=-.35+.047*j
 		var r=.075+.005*j
-		sculpt(shin,"935333" if j%2 else "43272a",[[y,r,r+.011],[y+.026,r,r+.011]])
+		sculpt(shin,"665544" if j%2 else "564839",[[y,r,r+.011],[y+.026,r,r+.011]])
 	var boot=bone(shin,Vector3(0,-.407,0))
 	boots.append(boot)
 	sculpt(boot,"2d2026",[[-.094,.077,.145,0,-.062],[-.071,.081,.154,0,-.063],[-.023,.078,.146,0,-.06],[.026,.064,.071]])
@@ -247,15 +254,12 @@ func limbs(s):
 	var hand=bone(elbow,Vector3(0,-.289,0))
 	hands.append(hand)
 	sculpt(arm,cloth,[[-.345,.058,.064],[-.218,.088,.086],[-.129,.084,.087],[0,.099,.094],[.053,.046,.039]])
-	for j in 3:
-		var y=-.154+.063*j
-		sculpt(arm,["414659","69727b","464559"][j],[[y,.11,.116],[y+.086,.093,.097],[y+.118,.045,.046]])
-		sculpt(arm,GOLD,[[y,.111,.117],[y+.009,.11,.117]])
+	sculpt(arm,cloth,[[-.323,.076,.078],[-.282,.086,.089],[-.267,.066,.073],[-.235,.088,.089]])
 	sculpt(elbow,LEATHER,[[-.29,.05,.053],[-.165,.069,.073],[-.087,.077,.078],[0,.061,.069],[.039,.041,.041]])
 	for j in 4:
 		var y=-.255+.057*j
 		var r=.06+.008*j
-		sculpt(elbow,GOLD if j in [0,3] else STEEL,[[y,r,r],[y+.025,r,r]])
+		sculpt(elbow,"43272a" if j in [0,3] else LEATHER,[[y,r,r],[y+.025,r,r]])
 	oval(hand,"352024",Vector3.ZERO,Vector3(.058,.078,.061))
 	for j in 4:
 		oval(hand,LEATHER,Vector3(.03*s,-.037+j*.022,-.026),Vector3(.039,.014,.041))
@@ -277,11 +281,10 @@ func gear():
 		shield.rotation.y=.28
 		for j in 5:
 			rod(shield,["292b38",STEEL,cloth,trim,cloth][j],z*(.015*j),z*(.016*j+.015),[.386,.379,.356,.331,.32][j],-1,40)
-		for j in 16:
-			var a=j*TAU/16
+		for j in 10:
+			var a=j*TAU/10
 			var d=Vector3(sin(a),cos(a),0)
 			rod(shield,GOLD,d*.366+z*.034,d*.366+z*.045,.011)
-			rod(shield,trim if j%2 else GOLD,d*.086+z*.087,d*.319+z*.087,.019,.002)
 		oval(shield,STEEL,z*.078,Vector3(.113,.113,.079))
 	else:
 		rod(weapon,LEATHER,-z*.48,z*1.19,.032,.022)

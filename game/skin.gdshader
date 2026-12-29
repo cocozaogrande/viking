@@ -13,7 +13,7 @@ void fragment(){
  float beard=(1.-smoothstep(.052,.085,p.y-abs(p.x)*.52))*front*(1.-lip);
  vec3 grain=texture(pores,p.xy*5.+p.z*.74).rgb;
  vec3 flesh=mix(vec3(.685,.45,.337),vec3(.68,.387,.29),hollow*.59+lip);
- flesh=mix(flesh,copper?vec3(.37,.184,.09):vec3(.147,.104,.093),beard*.88);
+ if(copper){flesh=mix(flesh,vec3(.37,.184,.09),beard*.88);}else{flesh=mix(flesh,vec3(.86,.626,.487),.35);}
  ALBEDO=flesh*(1.-orbit*.24)*(.85+.24*grain.z);
  AO=clamp(1.-.34*orbit-.6*(1.-smoothstep(-.02,.045,p.y)),.4,1.);
  ROUGHNESS=clamp(.60+(grain.r-.5)*.49-.18*smoothstep(.102,.14,-p.z),.31,.66);

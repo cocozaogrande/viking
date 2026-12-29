@@ -25,9 +25,14 @@ var single_step=false
 var immortal=false
 var gamepad=false
 var touch={}
+var thumb=-1
+var origin=Vector2(164,542)
+var knob=Vector2.ZERO
+var battery=false
+var lance=Node3D.new()
 var language="pt_BR"
-var controls=[KEY_J,KEY_K,KEY_L,KEY_Q,KEY_SHIFT,KEY_F,KEY_SPACE]
-var pad=[JOY_BUTTON_X,JOY_BUTTON_Y,JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_B,JOY_BUTTON_RIGHT_SHOULDER,JOY_BUTTON_RIGHT_STICK,JOY_BUTTON_A]
+var controls=[KEY_J,KEY_K,KEY_L,KEY_Q,KEY_SHIFT,KEY_F,KEY_SPACE,KEY_G,KEY_R]
+var pad=[JOY_BUTTON_X,JOY_BUTTON_Y,JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_B,JOY_BUTTON_RIGHT_SHOULDER,JOY_BUTTON_RIGHT_STICK,JOY_BUTTON_A,JOY_BUTTON_LEFT_STICK,JOY_BUTTON_DPAD_UP]
 var touch_mode=DisplayServer.is_touchscreen_available()
 
 func _ready():
@@ -35,6 +40,12 @@ func _ready():
 	TranslationServer.set_locale(language)
 	add_child(stage)
 	stage.build()
+	stage.add_child(lance)
+	for part in [[.023,1.76,-.74,"69412b",.023],[.018,.29,.275,"b1bdc6",.0],[.046,.104,.108,"605852",.037]]:
+		var piece=stage.shape(lance,Vector3(0,0,-part[2]),part[0],part[1],part[3],part[4]/part[0],8)
+		piece.rotation.x=-PI/2
+	lance.hide()
+	if touch_mode:set_quality(1 if OS.get_processor_count()>=6 else 0)
 	add_child(camera)
 	var layer=CanvasLayer.new()
 	add_child(layer)
@@ -66,7 +77,7 @@ func reset():
 	frozen=false
 	single_step=false
 	Engine.time_scale=1.
-	touch.clear()
+	touch.clear();thumb=-1;knob=Vector2.ZERO
 	queued=0
 	timer=0
 	sparks=0
@@ -89,7 +100,7 @@ func _notification(what):
 		shutdown()
 	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and mode==1:
 		mode=2
-		touch.clear()
+		touch.clear();thumb=-1;knob=Vector2.ZERO
 		queued=0
 		hud.queue_redraw()
 
@@ -97,24 +108,36 @@ func _input(e):
 	if e is InputEventScreenTouch or e is InputEventScreenDrag:
 		touch_mode=true
 		if e is InputEventScreenTouch and not e.pressed:
+			if thumb==e.index:
+				thumb=-1
+				knob=Vector2.ZERO
 			touch.erase(e.index)
 			return
 		if mode!=1:
-			if e is InputEventScreenTouch: toggle()
+			if e is InputEventScreenTouch:
+				if e.position.y>604 and e.position.x<520:set_quality((quality+1)%4)
+				elif e.position.y>604 and e.position.x>760:
+					battery=not battery
+					Engine.max_fps=30 if battery else 60
+					hud.queue_redraw()
+				else:toggle()
 			return
 		var pt=e.position
 		if pt.y<110 and e is InputEventScreenTouch:
 			toggle()
 			return
-		touch[e.index]=0
-		if pt.x<550:
-			var dir=pt-Vector2(155,551)
-			touch[e.index]=(1 if dir.y<-32 else 2 if dir.y>32 else 0)|(4 if dir.x<-32 else 8 if dir.x>32 else 0)
-		else:
-			for k in 7:
-				if pt.distance_to(button_pos(k))<50:
+		if e is InputEventScreenTouch and pt.x<550 and thumb<0:
+			thumb=e.index
+			origin=pt.clamp(Vector2(93,225),Vector2(459,624))
+		if thumb==e.index:
+			knob=(pt-origin).limit_length(89.)
+			touch[e.index]=(1 if knob.y<-25 else 2 if knob.y>25 else 0)|(4 if knob.x<-25 else 8 if knob.x>25 else 0)
+		elif e is InputEventScreenTouch:
+			for k in 9:
+				if pt.distance_to(button_pos(k))<56:
 					touch[e.index]=16<<k
-					if e is InputEventScreenTouch: queued|=16<<k
+					queued|=16<<k
+					break
 		return
 	if e is InputEventMouseButton and e.pressed and e.device!=-1:
 		if mode!=1: toggle()
@@ -164,17 +187,21 @@ func _physics_process(_delta):
 	if Input.is_key_pressed(KEY_A) or x<-.25:keys|=4
 	if Input.is_key_pressed(KEY_D) or x>.25:keys|=8
 	if Input.is_key_pressed(KEY_L) or Input.is_joy_button_pressed(0,pad[2]):keys|=64
-	for bits in touch.values():keys|=bits&79
+	if Input.is_key_pressed(KEY_SPACE) or Input.is_joy_button_pressed(0,pad[6]):keys|=8192
+	for finger in touch:
+		keys|=touch[finger]&79
+		if touch[finger]==1024:keys|=8192
 	var event=int(DuelCore.io(100+keys))
 	if timer>0:timer-=1
 	if event:
 		notice=event
 		timer=34
-		var clip=["cut","wood","steel","axe","break","axe","dash"][event-1]
+		var clip=["cut","wood","steel","axe","break","stride","dash","cut","wood"][event-1]
 		play(clip,.81 if DuelCore.io(28)==1 else 1.09)
-		if event==6:play("break",.79)
-		sparks=12 if event!=7 else 0
-		cue=position_cache[0].lerp(position_cache[1],.5)+Vector3.UP*1.26
+		if event in [6,9]:play("stride",.68,0)
+		if touch_mode and event in [3,4,6,9]:Input.vibrate_handheld(24)
+		sparks=12 if event in [1,2,3,4,5] else 0
+		cue=(position_cache[1] if event==8 else position_cache[0].lerp(position_cache[1],.5))+Vector3.UP*1.26
 		shake=.049 if event in [1,2] else .125
 	if DuelCore.io(2)<=0 or DuelCore.io(12)<=0:mode=3
 	refresh(false)
@@ -194,7 +221,7 @@ func refresh(snap):
 			if state!=last_state[i] and state in [4,5]:play("dash",1.43 if state==4 else 1.02,-6)
 			if not last_air[i] and air:play("dash",1.66,-9)
 			if last_air[i] and not air:play("stride",.91,-4)
-			if state in [1,2,8] and frame==(34 if state==8 else [[5,14],[13,25]][i][state-1]):
+			if (state==13 and frame==9) or (state==8 and frame==6) or (state in [1,2] and frame==[[5,14],[13,25]][i][state-1]):
 				play("swipe",.72 if i else 1.05,-7)
 			if not i and not state and not air and time-last_step>12 and position_cache[i].distance_to(pos[i])>.05:
 				play("stride",1.52,-17)
@@ -211,10 +238,15 @@ func refresh(snap):
 		p.quaternion=Quaternion(Vector3.UP,dir)
 		p.scale.y=sparks*.12
 	position_cache=pos
-	var execution=0.
-	for i in 2:
-		if DuelCore.io(6+i*10)==8:execution=DuelCore.io(7+i*10)/52.
-	camera.frame(pos,snap,DuelCore.io(6)==5,execution,shake*sin(time*2))
+	var throwing=DuelCore.io(6)==13 and DuelCore.io(7)<10
+	lance.visible=throwing or DuelCore.io(33)>0
+	if throwing:
+		lance.position=stage.actors[0].hands[1].global_position
+		lance.look_at(pos[1]+Vector3.UP*1.47)
+	elif lance.visible:
+		lance.position=Vector3(DuelCore.io(34),DuelCore.io(35),DuelCore.io(36))
+		lance.look_at(lance.position+Vector3(DuelCore.io(37),DuelCore.io(38),DuelCore.io(39)))
+	camera.frame(pos,snap,DuelCore.io(6)==5,0.,shake*sin(time*2))
 	shake*=.77
 	hud.queue_redraw()
 
@@ -225,8 +257,7 @@ func label(s,x,y,size,col="fff2ce",align=HORIZONTAL_ALIGNMENT_CENTER,w=400):
 	hud.draw_string(ThemeDB.fallback_font,Vector2(x-w*.5,y),s,align,w,size,Color(col))
 
 func button_pos(k):
-	if k==6:return Vector2(893,608)
-	return Vector2(1000+(k%3)*101,506+floor(k/3.)*102)
+	return Vector2(966+(k%3)*111,608-floor(k/3.)*110)
 
 func heading(s,x,y,size,col,width):
 	var origin=Vector2(x-width*.5,y)
@@ -235,6 +266,9 @@ func heading(s,x,y,size,col,width):
 
 func draw_hud():
 	draw_scene_ui()
+	if touch_mode and mode!=1:
+		label(tr("QUALITY"+str(quality)).trim_prefix("F2   ·   "),212,669,24)
+		label("30 FPS" if battery else "60 FPS",1070,669,24)
 	if quality_label>0:
 		box(470,608,340,41,"131a23eb")
 		label(tr("QUALITY"+str(quality)),640,636,18)
@@ -264,7 +298,7 @@ func draw_scene_ui():
 		heading(["Eirik","Torvald"][i],x+63 if not i else x+394,42,22,"fff2ce",145)
 		for j in 4:
 			var width=[456,456,222,222][j]
-			var value=DuelCore.io(10*i+j+2)/100.
+			var value=DuelCore.io(10*i+j+2)/(180. if j==0 else 100.)
 			var left=x+(234 if j==3-i else 0) if j>1 else x
 			var top=[48,65,75,75][j]
 			var h=[14,6,5,5][j]
@@ -294,16 +328,18 @@ func draw_scene_ui():
 		if timer>0:
 			box(475,116,330,46,"0a1422bd")
 			label(tr("HIT"+str(notice)),640,147,23,gold)
-		if DuelCore.io(5)>=100 and (DuelCore.io(12)<25 or DuelCore.io(16)==7):
-			label(tr("FINISH"),640,588,22)
+		label(tr("AMMO")%int(DuelCore.io(32)),357,103,17,gold,1,150)
+		if int(DuelCore.io(24))>1 and DuelCore.io(6) in [1.,2.]:
+			label(tr("STRING")%int(DuelCore.io(24)),185,175,30,gold,1,320)
 		if touch_mode:
-			hud.draw_circle(Vector2(155,551),105,Color("111a2177"))
-			label("↑",155,498,32)
-			label("←     →",155,561,32)
-			label("↓",155,623,32)
-			for k in 7:
-				hud.draw_circle(button_pos(k),46,Color(dark))
-				label(tr("BTN"+str(k)),button_pos(k).x,button_pos(k).y+5,14)
+			hud.draw_circle(origin,93,Color("111a2177"))
+			hud.draw_arc(origin,93,0,TAU,48,Color("e7d1a970"),3)
+			hud.draw_circle(origin+knob,41,Color("e7d1a9aa"))
+			for k in 9:
+				var pressed=touch.values().has(16<<k)
+				hud.draw_circle(button_pos(k),50,Color("9a723dd9" if pressed else "101923ad"))
+				hud.draw_arc(button_pos(k),50,0,TAU,36,Color("efd09eac"),2)
+				label(tr("BTN"+str(k)),button_pos(k).x,button_pos(k).y+6,18)
 		else:
 			box(0,668,1280,52,"0b1119bd")
 			label(tr("PAD" if gamepad else "KEYS"),640,701,17,"fff4d9",1,1260)

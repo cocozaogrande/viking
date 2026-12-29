@@ -57,20 +57,14 @@ msgstr "GOLPE PESADO"
 msgid "HIT5"
 msgstr "POSTURA QUEBRADA"
 
-msgid "HIT6"
-msgstr "EXECUÇÃO"
 
-msgid "FINISH"
-msgstr "Aproxime-se e execute!"
 
-msgid "KEYS"
-msgstr "WASD  Mover      J  Leve      K  Pesado      L  Defender / aparar      Q  Esquiva    Espaço  Pulo      Shift  Investir      F  Executar      P  Pausar"
 
-msgid "PAD"
-msgstr "LS  Mover    X  Leve    Y  Pesado    LB  Defender / aparar    B  Esquivar    RB  Investir    A  Pular    RS  Executar    Start  Pausar"
 
-msgid "BARS"
-msgstr "Barras de vida, vigor, postura e fúria   ·   Execute com fúria cheia e o rival vulnerável."
+
+
+
+
 
 msgid "BTN0"
 msgstr "Leve"
@@ -84,11 +78,9 @@ msgstr "Defesa"
 msgid "BTN3"
 msgstr "Esquiva"
 
-msgid "BTN4"
-msgstr "Investida"
 
-msgid "BTN5"
-msgstr "Executar"
+
+
 
 msgid "BTN6"
 msgstr "Pular"
@@ -119,3 +111,39 @@ msgstr "F2   ·   Alto"
 
 msgid "QUALITY3"
 msgstr "F2   ·   Ultra"
+
+msgid "KEYS"
+msgstr "WASD Mover   J Leve   K Pesado   L Defesa   Q Esquiva   Espaço Pulo ×2   Shift Investir   F Chute   G Agarrar   R Lança   P Pausa"
+
+msgid "PAD"
+msgstr "LS Mover   X Leve   Y Pesado   LB Defesa   B Esquiva   RB Investir   A Pulo ×2   RS Chute   L3 Agarrar   ↑ Lança   Start Pausa"
+
+msgid "BARS"
+msgstr "Encadeie até cinco golpes. Segure o pulo para ganhar altura."
+
+msgid "BTN4"
+msgstr "Avanço"
+
+msgid "BTN5"
+msgstr "Chute"
+
+msgid "BTN7"
+msgstr "Agarrar"
+
+msgid "BTN8"
+msgstr "Lança"
+
+msgid "HIT6"
+msgstr "ARREMESSO"
+
+msgid "HIT8"
+msgstr "LANÇA"
+
+msgid "HIT9"
+msgstr "CHUTE FRONTAL"
+
+msgid "STRING"
+msgstr "%d GOLPES"
+
+msgid "AMMO"
+msgstr "Lanças × %d"

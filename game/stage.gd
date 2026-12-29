@@ -11,6 +11,7 @@ var shore
 var sky
 var env=Environment.new()
 var cloudy=false
+var grade=ColorRect.new()
 var sun=DirectionalLight3D.new()
 func shape(p,pos,r,h,c,top=1.,n=16):
 	var obj=MeshInstance3D.new()
@@ -128,6 +129,12 @@ func build():
 		spark.visible=false
 		particles.append(spark)
 	wind.build(self)
+	grade.material=ShaderMaterial.new()
+	grade.material.shader=preload("res://print.gdshader")
+	grade.material.set_shader_parameter("cloudy",cloudy)
+	grade.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	add_child(grade)
+	grade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func pose(i,pos,target,state,frame,time,air,chain):
 	var actor=actors[i]
@@ -163,6 +170,9 @@ func pose(i,pos,target,state,frame,time,air,chain):
 
 func overcast(enabled):
 	cloudy=enabled
+	if grade.material:grade.material.set_shader_parameter("cloudy",enabled)
+	env.tonemap_mode=Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure=1.01 if enabled else .84
 	env.fog_enabled=true
 	env.fog_light_color=Color("a5b9d1" if enabled else "a0adbb")
 	env.fog_light_energy=.79

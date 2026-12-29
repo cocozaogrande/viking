@@ -6,6 +6,25 @@ var trails=[[],[]]
 var ribbons=[]
 var wind=preload("res://wind.gd").new()
 var mats={}
+var batches={}
+func batch(key,node):
+	if not batches.has(key):batches[key]=[]
+	batches[key].append(node)
+func bake():
+	for group in batches.values():
+		var obj=MultiMeshInstance3D.new()
+		var mesh=MultiMesh.new()
+		mesh.transform_format=MultiMesh.TRANSFORM_3D
+		mesh.mesh=group[0].mesh
+		mesh.instance_count=group.size()
+		obj.multimesh=mesh
+		obj.material_override=group[0].material_override
+		add_child(obj)
+		for j in group.size():
+			mesh.set_instance_transform(j,group[j].transform)
+			group[j].free()
+	batches.clear()
+
 var particles=[]
 var shore
 var sky
@@ -30,7 +49,8 @@ func shape(p,pos,r,h,c,top=1.,n=16):
 		if c=="110e1d8a":m.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 		mats[c]=m
 	obj.material_override=mats[c]
-	p.add_child(obj)
+	if c in ["483026","372331","1e1b23","896047"]:batch([c,r,h,top],obj)
+	else:p.add_child(obj)
 	obj.position=pos
 	return obj
 
@@ -93,7 +113,7 @@ func build():
 			mesh.size=Vector3(.192,.07,2.*sqrt(2.56-.04*j*j))
 			plank.mesh=mesh
 			plank.material_override=oak
-			add_child(plank)
+			batch(absi(j),plank)
 			plank.position=spot+Vector3(j*.2,-.034,0)
 	shore.scatter()
 	var gneiss=ShaderMaterial.new()
@@ -107,6 +127,7 @@ func build():
 		shore.fire_nodes.append(p)
 		shape(self,p,.079,1.82,"372331")
 		shape(self,p+Vector3.UP*.849,.125,.34,"1e1b23",1.7)
+	bake()
 	for i in 2:
 		var actor=preload("res://warrior.gd").new()
 		add_child(actor)
@@ -151,8 +172,8 @@ func pose(i,pos,target,state,frame,time,air,chain):
 	var history=trails[i]
 	var ribbon=ribbons[i].mesh
 	ribbon.clear_surfaces()
-	var start=38 if state==8 else [[8,18],[17,29]][i][0 if state==1 else 1]
-	if state in [1,2,8] and frame>=start-4 and frame<start+7:
+	var start=[[8,18],[17,29]][i][0 if state==1 else 1]
+	if state in [1,2] and frame>=start-4 and frame<start+7:
 		history.append([actor.weapon.global_position,actor.tip.global_position])
 		if history.size()>5:history.pop_front()
 		if history.size()>=2:

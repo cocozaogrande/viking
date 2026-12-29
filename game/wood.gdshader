@@ -1,4 +1,5 @@
 shader_type spatial;
+uniform int region=0;
 #include "res://inspect.gdshaderinc"
 uniform sampler2D oak:source_color,filter_linear_mipmap,repeat_enable;
 uniform sampler2D oak_nh:filter_linear_mipmap,repeat_enable;
@@ -32,5 +33,12 @@ void fragment(){
  vec3 tang=abs(axis.y)>.5?vec3(1.,0.,0.):normalize(vec3(axis.z,0.,-axis.x));
  vec3 normal=normalize(axis+tang*(nt.r-.5)*.86+cross(axis,tang)*(nt.g-.5)*.86);
  NORMAL=normalize(mat3(VIEW_MATRIX)*mat3(MODEL_MATRIX)*normal);
+ if(region==1){ALBEDO*=vec3(.66,.74,.82);ROUGHNESS*=.65;}
+ if(region==2&&kind!=2){ALBEDO*=vec3(1.,.92,.61);}
+ if(region==3&&kind!=2){
+  float frost=smoothstep(.29,.69,nt.z+.35*axis.y);
+  ALBEDO=mix(ALBEDO*.56,vec3(.67,.76,.86),frost);
+  ROUGHNESS=.72+.16*ar.g;
+ }
  inspect_surface(ALBEDO,EMISSION,NORMAL,ROUGHNESS,AO);
 }

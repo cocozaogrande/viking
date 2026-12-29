@@ -5,6 +5,7 @@ var stage=preload("res://stage.gd").new()
 var camera=preload("res://framing.gd").new()
 var hud=Control.new()
 var mode=0
+var arena=0
 var queued=0
 var notice=0
 var timer=0
@@ -46,7 +47,8 @@ func _ready():
 	get_tree().auto_accept_quit=false
 	TranslationServer.set_locale(language)
 	add_child(stage)
-	stage.build()
+	stage.build(arena)
+	camera.vista=arena>0
 	stage.add_child(lance)
 	for part in [[.023,1.76,-.74,"69412b",.023],[.018,.29,.275,"b1bdc6",.0],[.046,.104,.108,"605852",.037]]:
 		var piece=stage.shape(lance,Vector3(0,0,-part[2]),part[0],part[1],part[3],part[4]/part[0],8)
@@ -116,7 +118,7 @@ func _exit_tree():
 
 func reset():
 	tape.clear()
-	DuelCore.io(-1)
+	DuelCore.io(-1-arena)
 	immortal=false
 	frozen=false
 	single_step=false

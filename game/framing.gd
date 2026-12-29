@@ -1,4 +1,5 @@
 extends Camera3D
+var vista=false
 var facing=Vector3.FORWARD
 var dip=0.
 var orbit=0.
@@ -11,14 +12,14 @@ func frame(pos,snap,charging,shake):
 	var dir=flat.normalized()
 	facing=dir if snap else facing.lerp(dir,.39).normalized()
 	var d=flat.length()
-	var center=pos[0].lerp(pos[1],.55)+Vector3.UP*.99
+	var center=pos[0].lerp(pos[1],.55)+Vector3.UP*(1.32 if vista else .99)
 	focus=center if snap else focus.lerp(center,.56)
 	var reach=clampf(3.28+.62*d,3.85,13.5)+abs(pos[0].y-pos[1].y)*.8
 	boom=reach if snap else lerpf(boom,reach,.45 if reach>boom else .16)
 	var desired=lerpf(49.,71.,clampf((d-2.)/12.,0.,1.))+(7 if charging else 0)
 	fov=desired if snap else lerpf(fov,desired,.29)
 	var yaw=lerpf(1.16,.54,smoothstep(1.,4.,d))
-	var rise=.89+.141*d
+	var rise=(.29 if vista else .89)+.141*d
 	if snap:dip=0.
 	rise-=dip
 	dip*=.73

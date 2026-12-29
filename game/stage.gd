@@ -54,7 +54,15 @@ func shape(p,pos,r,h,c,top=1.,n=16):
 	obj.position=pos
 	return obj
 
-func build():
+var region=0
+var ledges=[]
+func build(id=0):
+	region=id
+	DuelCore.io(-1-id)
+	for j in 4:
+		var key=41+j*3
+		var height=DuelCore.io(key+2)
+		if height>0.:ledges.append(Vector3(DuelCore.io(key),height,DuelCore.io(key+1)))
 	seed(8047)
 	var world=WorldEnvironment.new()
 	env.background_mode=Environment.BG_SKY
@@ -82,6 +90,7 @@ func build():
 	add_child(sun)
 	shore=preload("res://shore.gd").new(self)
 	var ground=shore.ground()
+	ground.visible=region!=1
 	var shader=ShaderMaterial.new()
 	Finish.apply(shader,preload("res://ground.gdshader"),["soil","soil_ar","soil_nh","grit","grit_ar","grit_nh"])
 	shader.set_shader_parameter("drain",shore.DRAIN)
@@ -98,7 +107,7 @@ func build():
 		Finish.wood(mat,2 if c in ["896047","1e1b23"] else 1)
 		mats[c]=mat
 		shore.surfaces.append(mat)
-	for spot in [Vector3(-4.8,.68,1.3),Vector3(4.8,.68,1.3),Vector3(0,.86,-5.9),Vector3(0,.52,6)]:
+	for spot in ledges:
 		shape(self,Vector3(spot.x,spot.y*.5,spot.z),1.76,spot.y,"36343f",.91,12)
 		for k in 3:
 			var radius=1.64+k*.049
@@ -120,7 +129,7 @@ func build():
 	Finish.apply(gneiss,preload("res://rock.gdshader"),["gneiss","gneiss_nh","gneiss_ar"])
 	shore.stone_node.material_override=gneiss
 	shore.surfaces.append(gneiss)
-	for j in 10:
+	for j in (0 if region else 10):
 		var a=j*TAU/10+randf_range(-.067,.067)
 		var p=Vector3(sin(a),0,cos(a))*8.87
 		p.y=shore.height(p)
@@ -150,6 +159,8 @@ func build():
 		spark.visible=false
 		particles.append(spark)
 	wind.build(self)
+	if region:
+		preload("res://region.gd").new().dress(self)
 	grade.material=ShaderMaterial.new()
 	grade.material.shader=preload("res://print.gdshader")
 	grade.material.set_shader_parameter("cloudy",cloudy)
@@ -225,7 +236,7 @@ func penumbra(w,h,opacity):
 	return node
 
 func deck_height(p):
-	for spot in [Vector3(-4.8,.68,1.3),Vector3(4.8,.68,1.3),Vector3(0,.86,-5.9),Vector3(0,.52,6)]:
+	for spot in ledges:
 		if Vector2(p.x-spot.x,p.z-spot.z).length_squared()<2.56:return spot.y
 	return 0.
 
@@ -250,7 +261,7 @@ func tracks(i,t):
 		var down=actor.planted[j]
 		var step=down and not planted[slot]
 		planted[slot]=down
-		if not step:continue
+		if not step or region==1:continue
 		var p=actor.boots[j].global_position-actor.global_basis.z*.048
 		if deck_height(p)>0. or p.y>.21 or Vector2(p.x,p.z).length()>7.88:continue
 		if next_mark>=marks.size():

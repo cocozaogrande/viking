@@ -1,4 +1,5 @@
 shader_type spatial;
+uniform int region=0;
 #include "res://noise.gdshaderinc"
 #include "res://inspect.gdshaderinc"
 uniform sampler2D drain : filter_linear,repeat_enable;
@@ -50,5 +51,19 @@ void fragment(){
  ROUGHNESS=mix(clamp(ar.y+.06,.56,.98),.105+.12*h,wet);
  METALLIC=0.;
  AO=clamp(ar.r+.08,.3,1.);
+ if(region==1){
+  ALBEDO=vec3(.8,.93,1.)*dot(col,vec3(.3,.55,.15))*.6;
+  ROUGHNESS=.26+ar.y*.21;
+ }else if(region==2){
+  float moss=smoothstep(.34,.71,low.r+basin.g*.4+.17*h);
+  float dapples=smoothstep(.27,.66,texture(field,p*.049).a);
+  ALBEDO=mix(col*vec3(1.23,.96,.46),vec3(.256,.332,.083)*(.71+.51*h),moss)*(.69+.54*dapples);
+  ROUGHNESS=.78+.17*h;
+ }else if(region==3){
+  float drift=smoothstep(.32,.59,low.a*.63+basin.a*.37+.22*h);
+  ALBEDO=mix(col*.61,vec3(.56,.633,.723)*(.82+.24*h),drift);
+  ROUGHNESS=mix(.31,.88,drift);
+  NORMAL=normalize(mix(NORMAL,mat3(VIEW_MATRIX)*vec3(0.,1.,0.),drift*.73));
+ }
  inspect_surface(ALBEDO,EMISSION,NORMAL,ROUGHNESS,AO);
 }

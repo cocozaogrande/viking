@@ -1,4 +1,6 @@
 shader_type sky;
+uniform int region=0;
+uniform sampler2D coast : source_color,filter_linear_mipmap;
 uniform sampler2D fjord : source_color,repeat_enable,filter_linear_mipmap;
 uniform sampler2D field : repeat_enable,filter_linear_mipmap;
 uniform float cloudiness=.18;
@@ -23,6 +25,17 @@ void sky(){
  scene=mix(scene,vec3(dot(scene,vec3(.28,.57,.15)))*vec3(.81,.94,1.04),cloudiness*.64);
  scene=mix(scene,haze,(.19+.17*cloudiness)*exp(-2.*abs(v.y-.08)));
  scene+=vec3(.91,.57,.29)*(pow(d,31.)*.31+pow(d,218.)*.44)*(1.-cloudiness);
+ if(region>0){
+  float turn=atan(v.x,-v.z)-.54;
+  float u=1.-abs(fract(turn/6.2831853+.348)*2.-1.);
+  float elevation=region==1?.773:region==2?.751:.693;
+  float q=elevation-y*(region==1?2.18:1.91);
+  float lod=AT_CUBEMAP_PASS?0.:focus_bias*.67;
+  vec3 vista=textureLod(coast,vec2(.006+.988*u,(float(region-1)+clamp(q,.026,.976))/3.),lod).rgb;
+  vec3 zenith=region==1?vec3(.58,.61,.64):region==2?vec3(.18,.24,.092):vec3(.085,.36,.63);
+  scene=mix(vista,zenith,1.-smoothstep(-.15,.1,q));
+  scene=mix(scene,region==2?vec3(.17,.21,.091):haze,.075);
+ }
  if(AT_CUBEMAP_PASS){
   scene=mix(scene,vec3(.28,.232,.198),1.-smoothstep(-.55,-.15,v.y));
  }

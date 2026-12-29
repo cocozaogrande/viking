@@ -4,21 +4,28 @@ enum Action { Idle, Light, Heavy, Guard, Step, Charge, Hurt, Broken, Kick, Dead,
 enum Input { Forward=1, Back=2, Left=4, Right=8, Cut=16, Chop=32, Block=64, Dodge=128, Rush=256, Boot=512, Jump=1024, Wrestle=2048, Spear=4096, Hold=8192 };
 struct Strike {int start,active,end,damage,pressure; double reach;};
 constexpr Strike moves[2][2]={{{8,4,13,13,12,1.5},{18,5,21,26,28,1.5}},{{17,6,22,20,30,2},{29,6,30,36,55,2}}};
-constexpr double ledges[][3]={{-4.8,1.3,.68},{4.8,1.3,.68},{0,-5.9,.86},{0,6,.52}};
-inline double floor_at(double x,double z) {
- for(auto &p:ledges){
+constexpr double ledges[4][4][3]={
+ {{-4.8,1.3,.68},{4.8,1.3,.68},{0,-5.9,.86},{0,6,.52}},
+ {{-5,0,.45},{5,0,.45},{0,0,0},{0,0,0}},
+ {{-4,-3,.57},{4,-3,.74},{0,5,.42},{0,0,0}},
+ {{-4.6,3,.61},{4.6,-3,.82},{-2.1,-5.4,.52},{2.1,5.4,.93}}
+};
+inline double floor_at(double x,double z,int arena=0) {
+ for(auto &p:ledges[arena]){
+  if(!p[2])continue;
   double dx=x-p[0],dz=z-p[1];
   if(dx*dx+dz*dz<2.56)return p[2];
  }
  return 0;
 }
 struct Fighter {
+ int arena=0;
  double y=0,vy=0,vx=0,vz=0;
  double pushX=0,pushZ=0;
  int jumps=0,redirect=0,ammo=3,air=0,chain=0,instinct=3,recharge=0,punish=0,guard=100;
  bool grounded()const{return !air;}
  void gravity(){
-  double floor=floor_at(x,z);
+  double floor=floor_at(x,z,arena);
   if(!air&&floor<y)air=1;
   if(!air)return;
   y+=vy;vy-=vy>0?.012:.0192;
@@ -34,7 +41,7 @@ struct Fighter {
  void pay(int n){stamina-=60*n;if(stamina<0)stamina=0;rest=48;}
  void gain(int n){fury+=n;if(fury>100)fury=100;}
  void move(double dx,double dz){
-  if(floor_at(x+dx,z+dz)>y+.025)return;
+  if(floor_at(x+dx,z+dz,arena)>y+.025)return;
   x+=dx;z+=dz;
   double r=__builtin_sqrt(x*x+z*z);
   if(r>8){x*=8/r;z*=8/r;}
@@ -50,7 +57,7 @@ struct Match {
   if(!p.active)return;
   p.x+=p.vx;p.z+=p.vz;p.y+=p.vy;p.vy-=.006;
   double x=p.x-f[1].x,z=p.z-f[1].z,h=p.y-f[1].y;
-  if(p.y<=floor_at(p.x,p.z)||p.x*p.x+p.z*p.z>100)p.active=false;
+  if(p.y<=floor_at(p.x,p.z,f[0].arena)||p.x*p.x+p.z*p.z>100)p.active=false;
   else if(x*x+z*z<.31&&h>=0&&h<1.96){
    p.active=false;
    auto &b=f[1];
@@ -76,7 +83,7 @@ struct Match {
   int roll=(seed>>16)%100;
   next=tick+14+roll%10;
 
-  if(floor_at(f[1].x,f[1].z)<f[0].y&&d<3.5&&f[1].grounded())return plan=Forward|Jump;
+  if(floor_at(f[1].x,f[1].z,f[1].arena)<f[0].y&&d<3.5&&f[1].grounded())return plan=Forward|Jump;
   if(d>1.89)return plan=Forward|(d>4&&roll<40?Rush:0);
   if(f[1].stamina<960)return plan=Back;
   return plan=roll<16?Block:roll<26?Right:roll<60?Cut:Chop;
@@ -204,7 +211,7 @@ struct Match {
   double px=a.x,pz=a.z;
   a.move(dx*advance-dz*strafe,dz*advance+dx*strafe);
   if(i&&advance>0&&px==a.x&&pz==a.z&&a.grounded()){
-   a.air=1;a.vy=.14;a.vx=dx*.09;a.vz=dz*.09;
+   a.air=1;a.vy=.16;a.vx=dx*.09;a.vz=dz*.09;
   }
  }
  bool contact(int i){

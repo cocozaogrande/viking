@@ -1,4 +1,5 @@
 shader_type spatial;
+uniform int region=0;
 render_mode cull_disabled;
 #include "res://noise.gdshaderinc"
 #include "res://wind.gdshaderinc"
@@ -23,5 +24,8 @@ void fragment(){
  NORMAL=normalize(mat3(VIEW_MATRIX)*plane);
  ALBEDO=mix(vec3(.43,.52,.49),mix(vec3(.042,.115,.13),vec3(.149,.217,.245),smoothstep(11.,38.,length(uv))),edge);
  ROUGHNESS=.14+.16*waves.g;
+ if(region==1){ALBEDO*=vec3(.82,.84,.98);ROUGHNESS=.24;}
+ if(region==2){ALBEDO=vec3(.142,.209,.063)*(.71+waves.g);ROUGHNESS=.97;}
+ if(region==3){ALBEDO=mix(vec3(.21,.34,.41),vec3(.52,.61,.68),waves.r);ROUGHNESS=.47;}
  SPECULAR=.28;
 }

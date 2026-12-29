@@ -1,4 +1,5 @@
 shader_type spatial;
+uniform int region=0;
 render_mode cull_disabled;
 #include "res://inspect.gdshaderinc"
 uniform sampler2D gneiss:source_color,repeat_enable,filter_linear_mipmap;
@@ -21,5 +22,9 @@ void fragment(){
  AO=ar.r*.83+.17;
  vec2 micro=(nh.rg-.5)*1.3;
  NORMAL=normalize(NORMAL+mat3(VIEW_MATRIX)*vec3(micro.x,micro.y*w.z,-micro.y*w.y));
+ if(region==3){
+  float snow=smoothstep(.27,.68,n.y+.36*(ar.g-.5));
+  ALBEDO=mix(ALBEDO*.42,vec3(.71,.81,.94),snow);
+ }
  inspect_surface(ALBEDO,EMISSION,NORMAL,ROUGHNESS,AO);
 }

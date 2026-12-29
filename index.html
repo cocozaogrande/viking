@@ -117,13 +117,13 @@ body {
 		<div id="status">
 			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="index.png" alt="">
 			<svg id="mark" viewBox="0 0 56 68" aria-hidden="true"><path d="M28 3 L53 35 39 55 V27 L17 55 3 35 28 3 M17 55 V27 L39 55 M28 41 V65"/></svg>
-<div id="brand">SKJALDBORG</div><progress id="status-progress"></progress><div id="stage">Preparando o duelo</div>
+<div id="brand">SKJALDBORG</div><progress id="status-progress"></progress><div id="stage">Carregando</div>
 			<div id="status-notice"></div>
 		</div>
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":29243552,"index.wasm":1508095},"focusCanvas":true,"gdextensionLibs":["skjald.wasm"],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":29271132,"index.wasm":1508095},"focusCanvas":true,"gdextensionLibs":["skjald.wasm"],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -215,7 +215,7 @@ const engine = new Engine(GODOT_CONFIG);
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
 					statusProgress.value = current;
-					statusProgress.max = total; document.getElementById("stage").textContent = "Preparando o duelo  ·  " + Math.min(100, Math.floor(current*100/total)) + "%";
+					statusProgress.max = total; document.getElementById("stage").textContent = "Carregando  ·  " + Math.min(100, Math.floor(current*100/total)) + "%";
 				} else {
 					statusProgress.removeAttribute('value');
 					statusProgress.removeAttribute('max');

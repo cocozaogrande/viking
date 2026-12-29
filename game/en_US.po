@@ -16,7 +16,7 @@ msgid "FJORD"
 msgstr "H R A F N   F J O R D"
 
 msgid "TIP"
-msgstr "Parry just before impact to break Torvald’s stance."
+msgstr "Parry just before impact to break the opponent’s stance."
 
 msgid "PAUSE"
 msgstr "PAUSED"
@@ -173,7 +173,7 @@ msgstr "CHOOSE ARENA"
 msgid "ARENAS"
 msgstr "Change arena"
 msgid "LOADING"
-msgstr "Preparing the duel"
+msgstr "Loading"
 msgid "NAV"
 msgstr "←  →   Arena      Enter   Play      Tab   Language"
 msgid "NAVPAD"
@@ -186,3 +186,156 @@ msgid "TIME"
 msgstr "Duel time"
 msgid "LANG"
 msgstr "EN-US"
+
+msgid "OPEN"
+msgstr "Open world"
+
+msgid "TOWN"
+msgstr "Hrafnvík"
+
+msgid "RIVAL"
+msgstr "OPPONENT"
+
+msgid "RANK"
+msgstr "DIFFICULTY"
+
+msgid "GEAR0"
+msgstr "Dane axe"
+
+msgid "GEAR1"
+msgstr "Spear"
+
+msgid "GEAR2"
+msgstr "Sword and shield"
+
+msgid "GEAR3"
+msgstr "Hand axe"
+
+msgid "TIER0"
+msgstr "Apprentice"
+
+msgid "TIER1"
+msgstr "Warrior"
+
+msgid "TIER2"
+msgstr "Veteran"
+
+msgid "TIER3"
+msgstr "Legendary"
+
+msgid "VILLAGE"
+msgstr "Return to town"
+
+msgid "SILVER"
+msgstr "%d silver"
+
+msgid "CHAMP"
+msgstr "Town champion"
+
+msgid "REPORT"
+msgstr "Return to Sigrun for your prize"
+
+msgid "TASK"
+msgstr "Beat four different opponents"
+
+msgid "FIND"
+msgstr "Talk to Sigrun in the square"
+
+msgid "WINS"
+msgstr "Challenges won    %d / 12"
+
+msgid "PRIZE"
+msgstr "+10 silver"
+
+msgid "REWARD"
+msgstr "The town has a champion. The 50 coins are yours!"
+
+msgid "SPEAK"
+msgstr "Talk"
+
+msgid "BRAWL"
+msgstr "Fight"
+
+msgid "BACKOUT"
+msgstr "Leave"
+
+msgid "HOP"
+msgstr "Jump"
+
+msgid "ROAM"
+msgstr "WASD  Move     Shift  Run     ← →  Look     E  Talk     F  Fight     Q  Leave     Esc  Pause"
+
+msgid "ROAMPAD"
+msgstr "LS  Move     RS  Look     X  Talk     R3  Fight     B  Leave     A  Jump     Start  Pause"
+
+msgid "ROLE0"
+msgstr "Captain"
+
+msgid "ROLE1"
+msgstr "Smith"
+
+msgid "ROLE2"
+msgstr "Sentry"
+
+msgid "ROLE3"
+msgstr "Hunter"
+
+msgid "ROLE4"
+msgstr "Merchant"
+
+msgid "ROLE5"
+msgstr "Woodcutter"
+
+msgid "ROLE6"
+msgstr "Scout"
+
+msgid "ROLE7"
+msgstr "Warden"
+
+msgid "ROLE8"
+msgstr "Sailor"
+
+msgid "ROLE9"
+msgstr "Artisan"
+
+msgid "ROLE10"
+msgstr "Veteran"
+
+msgid "ROLE11"
+msgstr "Lookout"
+
+msgid "SAY0"
+msgstr "Beat four of us and return for 50 silver. You can start with me."
+
+msgid "SAY1"
+msgstr "My axe is slow. Miss a dodge and feel its weight."
+
+msgid "SAY2"
+msgstr "Want to get past my guard? Try a kick."
+
+msgid "SAY3"
+msgstr "The hunt is over. Still got time for a fight."
+
+msgid "SAY4"
+msgstr "Ten coins for your first victory against each of us."
+
+msgid "SAY5"
+msgstr "After splitting logs all day I could use a duel."
+
+msgid "SAY6"
+msgstr "I can see the harbor. Harald trains with the oarsmen at the quay."
+
+msgid "SAY7"
+msgstr "Save your breath. Wait for my strike and counter."
+
+msgid "SAY8"
+msgstr "Even the sails are still. Shall we shake up the square?"
+
+msgid "SAY9"
+msgstr "I made this handle. Shall we put it to the test?"
+
+msgid "SAY10"
+msgstr "Watch my shoulder. It moves before my blade."
+
+msgid "SAY11"
+msgstr "Spent all night on the wall. A duel should wake me up."

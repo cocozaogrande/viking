@@ -16,7 +16,7 @@ msgid "FJORD"
 msgstr "F I O R D E   D E   H R A F N"
 
 msgid "TIP"
-msgstr "Apare no instante do golpe para quebrar a postura de Torvald."
+msgstr "Apare no instante do golpe para quebrar a postura do adversário."
 
 msgid "PAUSE"
 msgstr "PAUSA"
@@ -173,7 +173,7 @@ msgstr "ESCOLHA A ARENA"
 msgid "ARENAS"
 msgstr "Trocar de arena"
 msgid "LOADING"
-msgstr "Preparando o duelo"
+msgstr "Carregando"
 msgid "NAV"
 msgstr "←  →   Arena      Enter   Jogar      Tab   Idioma"
 msgid "NAVPAD"
@@ -186,3 +186,156 @@ msgid "TIME"
 msgstr "Tempo de duelo"
 msgid "LANG"
 msgstr "PT-BR"
+
+msgid "OPEN"
+msgstr "Mundo aberto"
+
+msgid "TOWN"
+msgstr "Hrafnvík"
+
+msgid "RIVAL"
+msgstr "ADVERSÁRIO"
+
+msgid "RANK"
+msgstr "DIFICULDADE"
+
+msgid "GEAR0"
+msgstr "Machado longo"
+
+msgid "GEAR1"
+msgstr "Lança"
+
+msgid "GEAR2"
+msgstr "Espada e escudo"
+
+msgid "GEAR3"
+msgstr "Machado curto"
+
+msgid "TIER0"
+msgstr "Aprendiz"
+
+msgid "TIER1"
+msgstr "Guerreiro"
+
+msgid "TIER2"
+msgstr "Veterano"
+
+msgid "TIER3"
+msgstr "Lendário"
+
+msgid "VILLAGE"
+msgstr "Voltar à vila"
+
+msgid "SILVER"
+msgstr "%d de prata"
+
+msgid "CHAMP"
+msgstr "Campeão da vila"
+
+msgid "REPORT"
+msgstr "Volte a Sigrun pelo prêmio"
+
+msgid "TASK"
+msgstr "Vença quatro rivais diferentes"
+
+msgid "FIND"
+msgstr "Fale com Sigrun na praça"
+
+msgid "WINS"
+msgstr "Desafios vencidos    %d / 12"
+
+msgid "PRIZE"
+msgstr "+10 de prata"
+
+msgid "REWARD"
+msgstr "A vila tem um campeão. As 50 moedas são suas!"
+
+msgid "SPEAK"
+msgstr "Conversar"
+
+msgid "BRAWL"
+msgstr "Brigar"
+
+msgid "BACKOUT"
+msgstr "Sair"
+
+msgid "HOP"
+msgstr "Pular"
+
+msgid "ROAM"
+msgstr "WASD  Andar     Shift  Correr     ← →  Câmera     E  Conversar     F  Brigar     Q  Sair     Esc  Pausa"
+
+msgid "ROAMPAD"
+msgstr "LS  Andar     RS  Câmera     X  Conversar     R3  Brigar     B  Sair     A  Pular     Start  Pausa"
+
+msgid "ROLE0"
+msgstr "Capitã"
+
+msgid "ROLE1"
+msgstr "Ferreiro"
+
+msgid "ROLE2"
+msgstr "Sentinela"
+
+msgid "ROLE3"
+msgstr "Caçador"
+
+msgid "ROLE4"
+msgstr "Mercadora"
+
+msgid "ROLE5"
+msgstr "Lenhador"
+
+msgid "ROLE6"
+msgstr "Batedor"
+
+msgid "ROLE7"
+msgstr "Guardiã"
+
+msgid "ROLE8"
+msgstr "Marinheiro"
+
+msgid "ROLE9"
+msgstr "Artesã"
+
+msgid "ROLE10"
+msgstr "Veterano"
+
+msgid "ROLE11"
+msgstr "Vigia"
+
+msgid "SAY0"
+msgstr "Vença quatro de nós e volte aqui por 50 de prata. Pode começar comigo."
+
+msgid "SAY1"
+msgstr "Meu machado é lento. Erre a esquiva e você vai sentir o peso dele."
+
+msgid "SAY2"
+msgstr "Quer atravessar minha guarda? Tente um chute."
+
+msgid "SAY3"
+msgstr "A caça acabou por hoje. Ainda tenho tempo pra uma briga."
+
+msgid "SAY4"
+msgstr "São dez moedas pela primeira vitória contra cada um de nós."
+
+msgid "SAY5"
+msgstr "Depois de um dia rachando lenha, um duelo cai bem."
+
+msgid "SAY6"
+msgstr "Vejo o porto daqui. Harald treina com os remadores no cais."
+
+msgid "SAY7"
+msgstr "Não desperdice o fôlego. Espere meu golpe e contra-ataque."
+
+msgid "SAY8"
+msgstr "Até as velas estão paradas. Que tal agitar a praça?"
+
+msgid "SAY9"
+msgstr "Fiz o cabo deste machado. Vamos testar se aguenta?"
+
+msgid "SAY10"
+msgstr "Fique de olho no meu ombro. Ele se move antes da espada."
+
+msgid "SAY11"
+msgstr "Passei a noite na muralha. Um duelo vai me acordar."

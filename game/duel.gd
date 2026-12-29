@@ -1,6 +1,21 @@
 extends Node3D
 const Gallery=preload("res://gallery.gd")
 var choice=1
+var rival=0
+var difficulty=2
+var town
+var town_file="user://hrafn.cfg"
+var exploring=false
+var destination=0
+const RIVALS=["Torvald","Sigrun","Haldor","Ketil"]
+func enemy_name():
+	return town.names[town.target] if arena==4 and town and town.target>=0 else RIVALS[rival]
+
+func cycle(slot,direction=1):
+	if slot==0:rival=posmod(rival+direction,4)
+	else:difficulty=posmod(difficulty+direction,4)
+	hud.queue_redraw()
+
 var loading=false
 var pointer=Vector2(-1,-1)
 const TITLE=preload("res://fonts/Cinzel.ttf")
@@ -80,6 +95,7 @@ func _ready():
 		add_child(player)
 		sounds[clip]=player
 	reset()
+	stage.hide()
 	if touch_mode and FileAccess.file_exists(checkpoint):
 		restore()
 
@@ -92,11 +108,15 @@ func preferences():
 	cfg.save("user://touch.cfg")
 
 func suspend():
+	if arena==4:
+		town.save()
+		return
 	if not touch_mode or immortal or tape.is_empty():return
 	var out=FileAccess.open(checkpoint+".tmp",FileAccess.WRITE)
 	if not out:return
-	out.store_32(4103)
+	out.store_32(4104)
 	out.store_32(arena)
+	out.store_32(4*difficulty+rival)
 	out.store_buffer(tape.to_byte_array())
 	out.close()
 	DirAccess.rename_absolute(checkpoint+".tmp",checkpoint)
@@ -105,14 +125,22 @@ func restore():
 	var saved=FileAccess.open(checkpoint,FileAccess.READ)
 	if not saved or saved.get_length()>4000008:return
 	var version=saved.get_32()
-	if version not in [4102,4103]:return
-	var id=saved.get_32() if version==4103 else 0
+	if version not in [4102,4103,4104]:return
+	var id=saved.get_32() if version>=4103 else 0
+	var config=saved.get_32() if version==4104 else 4
+	if config>15:return
+	rival=config%4
+	difficulty=config>>2
 	if id>3:return
 	if id!=arena:change_stage(id)
+	stage.swap_rival(rival)
+	DuelCore.io(-1-arena)
+	DuelCore.io(60+config)
 	choice=arena
 	tape=saved.get_buffer(saved.get_length()-saved.get_position()).to_int32_array()
 	for key in tape:DuelCore.io(100+key)
 	mode=2
+	stage.show()
 	refresh(true)
 
 func play(clip,pitch=1.,db=-3.):
@@ -129,6 +157,7 @@ func _exit_tree():
 func reset():
 	tape.clear()
 	DuelCore.io(-1-arena)
+	DuelCore.io(60+difficulty*4+rival)
 	immortal=false
 	frozen=false
 	single_step=false
@@ -146,7 +175,8 @@ func toggle():
 	touch.clear();thumb=-1;look_finger=-1;knob=Vector2.ZERO
 	queued=0
 	if mode in [0,3]:
-		choice=arena
+		stage.show()
+		if arena!=4:choice=arena
 		reset()
 		mode=1
 	else:
@@ -172,25 +202,30 @@ func choose(id):
 	hud.queue_redraw()
 
 func home_menu():
+	if town:town.save()
+	exploring=false
 	if mode==2 and touch_mode and FileAccess.file_exists(checkpoint):DirAccess.remove_absolute(checkpoint)
 	if stage.wind.audio:stage.wind.audio.stop()
 	for player in sounds.values():player.stop()
 	Engine.time_scale=1.
 	mode=0
+	stage.hide()
 	debug_view=false
 	quality_label=0
 	hud.queue_redraw()
 
-func launch():
+func launch(world=false):
 	if loading:return
+	destination=4 if world or (mode==3 and arena==4) else choice
 	loading=true
 	hud.queue_redraw()
 	await RenderingServer.frame_post_draw
-	if choice!=arena:
-		change_stage(choice)
+	if destination!=arena:change_stage(destination)
+	stage.swap_rival(rival)
 	camera.orbit=0.
 	mode=0
 	toggle()
+	if arena==4:town.enter()
 	for i in 2:await RenderingServer.frame_post_draw
 	loading=false
 	hud.queue_redraw()
@@ -201,8 +236,13 @@ func change_stage(id):
 	stage=preload("res://stage.gd").new()
 	add_child(stage)
 	arena=id
-	choice=id
-	stage.build(id)
+	if id<4:choice=id
+	stage.build(id,rival)
+	town=null
+	if id==4:
+		town=preload("res://town.gd").new()
+		stage.add_child(town)
+		town.setup(self)
 	camera.vista=id>0
 	stage.add_child(lance)
 	set_quality(quality)
@@ -228,6 +268,8 @@ func click_menu(pos):
 	if mode==0:
 		if pos.y<104 and pos.x>1090:switch_language()
 		elif pos.y>=481 and pos.y<=612 and pos.x>=60 and pos.x<1220:choose(int((pos.x-60)/291.))
+		elif Rect2(380,346,315,88).has_point(pos):launch(true)
+		elif Rect2(810,240,405,179).has_point(pos):cycle(int(pos.y>=330),-1 if pos.x<1012 else 1)
 		elif Rect2(51,346,330,88).has_point(pos):launch()
 	elif Rect2(54,486,400,82).has_point(pos):home_menu()
 	elif Rect2(54,397,400,85).has_point(pos):
@@ -239,6 +281,16 @@ func _input(e):
 	if mode!=1 and e is InputEventMouseMotion:
 		pointer=e.position
 		hud.queue_redraw()
+	if exploring and mode==1 and e is InputEventMouseMotion and e.button_mask&MOUSE_BUTTON_MASK_RIGHT:
+		camera.orbit-=e.relative.x*.006
+	if mode==0 and not remapping:
+		if e is InputEventKey and e.pressed and not e.echo:
+			if e.keycode==KEY_O:launch(true);return
+			if e.keycode in [KEY_C,KEY_V]:cycle(int(e.keycode==KEY_V));return
+		if e is InputEventJoypadButton and e.pressed:
+			gamepad=true
+			if e.button_index==JOY_BUTTON_Y:launch(true);return
+			if e.button_index in [JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER]:cycle(int(e.button_index==JOY_BUTTON_RIGHT_SHOULDER));return
 	if mode!=1 and not remapping:
 		if e is InputEventKey and e.pressed and not e.echo:
 			if mode==0 and e.keycode in [KEY_A,KEY_LEFT,KEY_D,KEY_RIGHT]:
@@ -300,12 +352,17 @@ func _input(e):
 			thumb=e.index
 			origin=pt.clamp(Vector2(93,225),Vector2(459,624))
 		if e.index==look_finger and e is InputEventScreenDrag:
-			camera.orbit=clampf(camera.orbit-e.relative.x*.005,-1.19,1.15)
+			camera.orbit=camera.orbit-e.relative.x*.005 if exploring else clampf(camera.orbit-e.relative.x*.005,-1.19,1.15)
 			return
 		if thumb==e.index:
 			knob=(pt-origin).limit_length(89.)
 			touch[e.index]=(1 if knob.y<-25 else 2 if knob.y>25 else 0)|(4 if knob.x<-25 else 8 if knob.x>25 else 0)
 		elif e is InputEventScreenTouch:
+			if exploring:
+				if pt.x>=785 and pt.y>=507:
+					queued|=[16,512,128,1024][clampi(int((pt.x-785)/122),0,3)]
+				elif look_finger<0:look_finger=e.index
+				return
 			for k in 9:
 				if pt.distance_to(button_pos(k))<56:
 					touch[e.index]=16<<k
@@ -319,6 +376,7 @@ func _input(e):
 		elif e.button_index==2: queued|=32
 	if e is InputEventKey and e.pressed and not e.echo:
 		gamepad=false
+		if exploring and e.keycode==KEY_E:queued|=16
 		if e.keycode==KEY_F2:set_quality((quality+3)%4)
 		if e.keycode==KEY_F3:
 			debug_view=not debug_view
@@ -336,7 +394,8 @@ func _input(e):
 				KEY_F7:
 					immortal=not immortal
 					DuelCore.io(30 if immortal else 31)
-				KEY_F8:reset()
+				KEY_F8:
+					if not exploring:reset()
 			hud.queue_redraw()
 		if e.keycode==KEY_TAB:
 			language="en_US" if language=="pt_BR" else "pt_BR"
@@ -365,6 +424,9 @@ func _physics_process(_delta):
 	for finger in touch:
 		keys|=touch[finger]&79
 		if touch[finger]==1024:keys|=8192
+	if exploring:
+		town.step(keys)
+		return
 	if touch_mode:tape.append(keys)
 	var event=int(DuelCore.io(100+keys))
 	if timer>0:timer-=1
@@ -381,6 +443,7 @@ func _physics_process(_delta):
 		shake=.049 if event in [1,2] else .125
 	if DuelCore.io(2)<=0 or DuelCore.io(12)<=0:
 		mode=3
+		if arena==4:town.finish(DuelCore.io(12)<=0 and DuelCore.io(2)>0)
 		if touch_mode and FileAccess.file_exists(checkpoint):DirAccess.remove_absolute(checkpoint)
 	refresh(false)
 
@@ -403,7 +466,7 @@ func refresh(snap):
 				if last_air[i]>14:
 					stage.dust(i,pos[i])
 					if not i:camera.dip=.094
-			if (state==13 and frame==9) or (state==8 and frame==6) or (state in [1,2] and frame==[[5,14],[13,25]][i][state-1]):
+			if (state==13 and frame==9) or (state==8 and frame==6) or (state in [1,2] and frame==stage.actors[i].start_frame(state)-3):
 				play("swipe",.72 if i else 1.05,-7)
 			if not i and not state and not air and time-last_step>12 and position_cache[i].distance_to(pos[i])>.05:
 				play("stride",1.52,-17)
@@ -456,7 +519,7 @@ func touch_buttons():
 		label(tr("BTN"+str(k)),pos.x,pos.y+6,18)
 
 func arena_name(i):
-	return tr("ARENA"+str(i))
+	return tr("TOWN" if i==4 else "ARENA"+str(i))
 
 func clock_text():
 	var seconds=int(DuelCore.io(9)/60.)
@@ -489,9 +552,19 @@ func home():
 	label(tr("LANG"),1167,66,16)
 	hud.draw_string(TITLE,Vector2(59,202),"SKJALDBORG",0,830,83,Gallery.IVORY)
 	box(65,226,78,2,"e7bd7d")
-	label("EIRIK    ×    TORVALD",368,234,19,"f3dba8",0,410)
+	label("EIRIK    ×    "+RIVALS[rival].to_upper(),368,234,19,"f3dba8",0,410)
 	hud.draw_string(TITLE,Vector2(65,326),arena_name(choice),0,760,42,Gallery.IVORY)
 	button(65,361,295,tr("START"))
+	button(382,361,300,tr("OPEN")+("" if touch_mode else "   ·   Y" if gamepad else "   ·   O"),false)
+	for j in 2:
+		var y=240+90*j
+		box(810,y,405,82,"07121bee")
+		box(810,y,3,82,"e7bd7d")
+		var key="" if touch_mode else ["    LB","    RB"][j] if gamepad else ["    C","    V"][j]
+		label(tr(["RIVAL","RANK"][j])+key,1012,y+25,15,"e7bd7d")
+		var value=RIVALS[rival]+"  ·  "+tr("GEAR"+str(rival)) if j==0 else tr("TIER"+str(difficulty))
+		label(value,1012,y+60,23)
+		for side in [-1,1]:label("‹" if side<0 else "›",1012+side*174,y+54,36,"e7bd7d")
 	label(tr("SELECT"),270,474,16,"efcd91",0,410)
 	label("%02d    /    04"%(choice+1),1144,474,16,"efcd91",2,140)
 	for j in 4:
@@ -513,15 +586,15 @@ func panel():
 	var title=tr("PAUSE" if mode==2 else "WIN" if DuelCore.io(2)>0 else "LOSS")
 	hud.draw_string(TITLE,Vector2(64,239),title,0,900,78,Gallery.IVORY)
 	box(68,267,430,1,"cfa66c")
-	label(tr("TIME")+"    "+clock_text(),318,317,23,"eac58a",0,500)
-	label(tr("TIP") if mode==2 else "Eirik   %d     ×     %d   Torvald"%[DuelCore.io(2),DuelCore.io(12)],400,363,19,"d8e2e4",0,664)
-	button(68,416,360,tr("RESUME" if mode==2 else "AGAIN"))
+	label(tr("WINS")%town.tally() if exploring else tr("TIME")+"    "+clock_text(),318,317,23,"eac58a",0,500)
+	label(tr("FIND" if not town.quest else "TASK" if town.tally()<4 else "REPORT" if not town.paid else "CHAMP") if exploring else tr("TIP") if mode==2 else "Eirik   %d     ×     %d   %s"%[DuelCore.io(2),DuelCore.io(12),enemy_name()],400,363,19,"d8e2e4",0,664)
+	button(68,416,360,tr("RESUME" if mode==2 else "VILLAGE" if arena==4 else "AGAIN"))
 	button(68,496,360,tr("ARENAS" if touch_mode or gamepad else "RETURN"),false)
 	footer()
 
 func draw_hud():
 	if loading:
-		Gallery.loading(hud,choice,tr("LOADING")+"    ·    "+arena_name(choice))
+		Gallery.loading(hud,0 if destination==4 else destination,tr("LOADING")+"    ·    "+arena_name(destination))
 		return
 	if remapping:
 		Gallery.backdrop(hud,choice)
@@ -533,6 +606,7 @@ func draw_hud():
 		touch_buttons()
 		return
 	if mode==0:home()
+	elif mode==1 and exploring:town.draw_ui()
 	elif mode==1:draw_scene_ui()
 	else:panel()
 	if quality_label>0 and mode==1:
@@ -547,7 +621,7 @@ func draw_scene_ui():
 		var color="77d5ce" if not i else "ea865e"
 		var hp=int(DuelCore.io(10*i+2))
 		var side=2 if i else 0
-		hud.draw_string(TITLE,Vector2(x,39),"Torvald" if i else "Eirik",side,462,26,Gallery.IVORY)
+		hud.draw_string(TITLE,Vector2(x,39),enemy_name() if i else "Eirik",side,462,26,Gallery.IVORY)
 		label(str(hp),x+231,38,19,gold,2-side,462)
 		for j in 4:
 			var width=[462,462,226,226][j]
